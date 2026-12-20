@@ -1,0 +1,6 @@
+{
+  "name": "s0-voice",
+  "runtime": "linux-do",
+  "image": "blank",
+  "zeroContainers": true
+}

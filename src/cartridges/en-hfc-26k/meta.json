@@ -1,0 +1,32 @@
+{
+  "id": "en-hfc-26k",
+  "schema": "s0-voice.cartridge.v1",
+  "name": "en-hfc-26k",
+  "description": "Ampixa Labs sanoTTS 53 KB tiny voice (en-hfc-26k): 26,435 float16 weights, 26,515 stored numbers, 24 kHz harmonic-plus-noise synth, Piper espeak en-us phoneme ids.",
+  "runtime": "tiny",
+  "model": "tiny_f16.bin",
+  "model_bytes": 53254,
+  "model_sha256": "66976709c89539ae4420beb34b613943cee1fdfbfddc1deb7b7376daa3977b4e",
+  "phoneme_config": "piper-phoneme-config.json",
+  "phoneme_config_sha256": "8c7ed7408e7a37602ad6aff4785f44ecb69616b0153ec6a23e920713eba51fac",
+  "sample_rate": 24000,
+  "hop": 256,
+  "vocab_size": 166,
+  "params": 26435,
+  "stored_numbers": 26515,
+  "synth": {
+    "harm_bands": 40,
+    "noise_bands": 24,
+    "noise_fft": 512,
+    "minphase": true,
+    "mp_noclamp": true
+  },
+  "frontend": {
+    "type": "piper-espeak",
+    "phoneme_config": "piper-phoneme-config.json",
+    "espeak_voice": "en-us"
+  },
+  "language": "en",
+  "license": "MIT",
+  "provenance": "https://github.com/acoyfellow/r36s-voice (sanoTTS en-hfc-26k, Ampixa Labs, MIT)"
+}

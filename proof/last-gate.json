@@ -1,0 +1,58 @@
+{
+  "schema": "s0-voice.gate.v1",
+  "generatedAt": "2026-12-20T15:45:11.507Z",
+  "node": "v22.23.4",
+  "cartridge": {
+    "id": "en-hfc-26k",
+    "model": "tiny_f16.bin",
+    "modelBytes": 53254,
+    "modelSha256": "66976709c89539ae4420beb34b613943cee1fdfbfddc1deb7b7376daa3977b4e",
+    "storedNumbers": 26515
+  },
+  "synthesis": {
+    "ipa": "həlˈoʊ wˈɜːld",
+    "ids": [
+      1,
+      20,
+      59,
+      24,
+      120,
+      27,
+      100,
+      3,
+      35,
+      120,
+      62,
+      122,
+      24,
+      17,
+      2
+    ],
+    "idCount": 15,
+    "padFree": true,
+    "samples": 26880,
+    "durationSec": 1.12,
+    "peak": 0.2079,
+    "sampleRate": 24000
+  },
+  "firstChunk": {
+    "frames": 4,
+    "samples": 768,
+    "msMedianWarm": 3.16,
+    "msMinWarm": 2.88,
+    "msMaxWarm": 3.49,
+    "runs": [
+      2.88,
+      3.06,
+      3.09,
+      3.16,
+      3.18,
+      3.34,
+      3.49
+    ]
+  },
+  "costUsd": 0,
+  "gpu": false,
+  "passed": true,
+  "failedChecks": []
+}

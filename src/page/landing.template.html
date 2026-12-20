@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
+<title>s0-voice · System 0 Voice · 53 KB zero-GPU edge TTS</title>
+<meta name="description" content="Composable zero-GPU edge/browser TTS: a 53 KB sanoTTS voice cartridge that speaks offline in under 50 ms for $0, with cloud neural TTS only as fallback.">
+<link rel="canonical" href="https://s0-voice.customer0.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: "Obel Mono";
+    src: url("data:font/woff2;base64,__OBEL_FONT_B64__") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --bg: #0a0a0a;
+    --paper: #111111;
+    --raise: #161616;
+    --ink: #fafafa;
+    --dim: #a0a0a0;
+    --faint: #666666;
+    --line: #262626;
+    --line-strong: #3a3a3a;
+    --field: #38bdf8;
+    --field-tint: rgba(56, 189, 248, 0.10);
+    --field-border: rgba(56, 189, 248, 0.30);
+    --good: #4ade80;
+    --bad: #f87171;
+    --warn: #fbbf24;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Obel Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  a { color: var(--field); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 88px; }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; font-size: 15px; font-family: var(--mono); }
+  .brand svg { width: 24px; height: 24px; display: block; }
+  .links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .links a { color: var(--dim); text-decoration: none; font-family: var(--mono); font-size: 12.5px; }
+  .links a:hover { color: var(--field); }
+  .eyebrow { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--field); margin-bottom: 14px; }
+  h1 { font-size: clamp(34px, 5.8vw, 54px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 16px; max-width: 20ch; }
+  h2 { font-size: 19px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 14px; }
+  .lead { font-size: 17px; line-height: 1.55; color: var(--dim); max-width: 62ch; margin: 0 0 24px; }
+  .lead strong { color: var(--ink); font-weight: 500; }
+  section { padding: 34px 0; border-top: 1px solid var(--line); }
+  button, select, input[type="text"] { font: 500 13px/1 var(--sans); padding: 10px 13px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--field); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.primary:hover { background: var(--field); border-color: var(--field); color: #0a0a0a; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  input[type="text"] { width: 100%; font-size: 14px; padding: 12px 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { font: 500 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); background: var(--paper); }
+  .pill.accent { color: var(--field); border-color: var(--field-border); background: var(--field-tint); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font: 500 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  pre, code { font-family: var(--mono); font-size: 12.5px; }
+  pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); overflow: auto; white-space: pre-wrap; }
+  .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  footer { padding-top: 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .hero { padding: 54px 0 38px; }
+  .bench { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; margin: 12px 0 46px; }
+  .bench-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .bench-body { padding: 18px; background: var(--bg); display: grid; gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+  .kpi .k { font: 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .v { font: 600 17px/1.2 var(--mono); margin-top: 5px; }
+  canvas { width: 100%; height: 96px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); display: block; }
+  .plan { font: 12.5px/1.6 var(--mono); color: var(--dim); white-space: pre-wrap; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .cta a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font: 500 13px/1 var(--sans); }
+  .cta a:hover { border-color: var(--field); color: var(--field); }
+  .cta a svg { width: 16px; height: 16px; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="/">__MARK_SVG__<span>s0-voice</span></a>
+    <div class="links">
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/status.json">status.json</a>
+      <a href="https://github.com/acoyfellow/s0-voice">github</a>
+      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">spore</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">System 0 Voice · zero-GPU edge TTS · 53 KB cartridge</div>
+    <h1>Voice that costs nothing to speak.</h1>
+    <p class="lead">
+      <strong>s0-voice</strong> is a composable TTS library and Cloudflare Worker built on Ampixa Labs' <strong>53 KB sanoTTS cartridge</strong> (<code>en-hfc-26k</code>). It synthesizes in the browser, on the device, or inside a Worker isolate — <strong>no GPU, no network, $0</strong> — and routes to cloud neural TTS only when S0 cannot serve the request.
+    </p>
+    <div class="row">
+      <span class="pill accent">53,254 B cartridge</span>
+      <span class="pill">SHA-256 verified</span>
+      <span class="pill">&lt; 50 ms first chunk</span>
+      <span class="pill">$0 synthesis</span>
+      <span class="pill">MCP /mcp</span>
+    </div>
+  </header>
+
+  <div class="bench">
+    <div class="bench-bar">
+      <div class="row">
+        <span class="pill accent" id="loadBadge">loading cartridge…</span>
+      </div>
+      <span class="pill" id="metaBadge">silent by default</span>
+    </div>
+    <div class="bench-body">
+      <input type="text" id="textInput" value="Hello from System Zero." aria-label="Text to speak" autocomplete="off" spellcheck="false">
+      <div class="row">
+        <button class="primary" id="speakBtn">Speak · S0 · 53 KB</button>
+        <button id="verifyBtn">Verify cartridge SHA-256</button>
+        <select id="routeSel" aria-label="Routing scenario">
+          <option value="s0">route: local cartridge (S0)</option>
+          <option value="s1">route: cached clip (S1)</option>
+          <option value="s2">route: neural quality (S2)</option>
+        </select>
+        <button id="planBtn">Plan route</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">first chunk</div><div class="v" id="kFirst">—</div></div>
+        <div class="kpi"><div class="k">full synth</div><div class="v" id="kSynth">—</div></div>
+        <div class="kpi"><div class="k">audio</div><div class="v" id="kDur">—</div></div>
+        <div class="kpi"><div class="k">cost</div><div class="v good" id="kCost">$0</div></div>
+      </div>
+      <canvas id="wave" width="900" height="96"></canvas>
+      <div class="plan" id="planOut">S0 = local cartridge · S1 = cached clip · S2 = cloud neural TTS fallback. Nothing is fetched and nothing plays until you press Speak.</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>The routing contract</h2>
+    <table>
+      <thead><tr><th>tier</th><th>what serves it</th><th>gpu</th><th>network</th><th>cost</th><th>first chunk</th></tr></thead>
+      <tbody>
+        <tr><td><code>S0</code></td><td>53 KB <code>en-hfc-26k</code> cartridge synthesized locally (browser / device / Worker isolate)</td><td class="good">no</td><td class="good">no</td><td class="good">$0</td><td><strong>&lt; 50 ms</strong></td></tr>
+        <tr><td><code>S1</code></td><td>a previously synthesized S0 clip served from cache — zero synthesis</td><td class="good">no</td><td>edge cache</td><td class="good">$0</td><td><strong>&lt; 50 ms</strong></td></tr>
+        <tr><td><code>S2</code></td><td>cloud neural TTS fallback (metered, GPU) — only when S0/S1 cannot serve</td><td class="bad">yes</td><td>yes</td><td class="warn">metered</td><td>~400 ms</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Composable library</h2>
+    <pre>// pure src/domain/ — zero node: imports
+import { parseBlob, streamIds, verifyCartridge, planVoice, idsFromIpa } from "s0-voice";
+
+const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + parse
+const weights = parseBlob(cartridgeBytes);
+const ids = idsFromIpa("həlˈoʊ wˈɜːld", phonemeConfig.phoneme_id_map);   // unpadded BOS..EOS
+for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
+const plan = planVoice({ text, language: "en" });                       // S0 / S1 / S2</pre>
+  </section>
+
+  <section>
+    <h2>Connect any agent (MCP)</h2>
+    <pre># MCP endpoint: https://s0-voice.customer0.dev/mcp  (JSON-RPC 2.0)
+# Tools: s0_voice_list, s0_voice_verify, s0_voice_plan, s0_voice_synth_stats
+# Self-host: git clone https://github.com/acoyfellow/s0-voice && cd s0-voice && npx wrangler deploy</pre>
+  </section>
+
+  <section>
+    <h2>Take it with you</h2>
+    <div class="cta">
+      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">__SPORE_SVG__<span>Open live Spore app</span></a>
+      <a href="https://github.com/acoyfellow/s0-voice">__GITHUB_SVG__<span>acoyfellow/s0-voice</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>s0-voice · open source MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
+    <span><a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
+  </footer>
+</div>
+
+<script>__S0_VOICE_IIFE__</script>
+<script>
+(function () {
+  "use strict";
+  const MODEL_B64 = "__MODEL_B64__";
+  const CFG = __PHONEME_CONFIG_JSON__;
+  const MODEL_SHA256 = "__MODEL_SHA256__";
+  const MODEL_BYTES = __MODEL_BYTES__;
+
+  function decodeB64(b64) {
+    const s = atob(b64);
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  const V = globalThis.S0Voice;
+  const englishToIpa = V.englishToIpa;
+  const $ = (id) => document.getElementById(id);
+  const textInput = $("textInput"), speakBtn = $("speakBtn"), verifyBtn = $("verifyBtn"),
+        planBtn = $("planBtn"), routeSel = $("routeSel"), planOut = $("planOut"),
+        metaBadge = $("metaBadge"), loadBadge = $("loadBadge"), canvas = $("wave");
+  const ctx2d = canvas.getContext("2d");
+
+  const bin = decodeB64(MODEL_B64);
+  const weights = V.parseBlob(bin);
+  loadBadge.textContent = bin.length.toLocaleString() + " B cartridge parsed";
+  $("kDur").textContent = "24 kHz";
+
+  function drawWave(samples) {
+    const W = canvas.width, H = canvas.height;
+    ctx2d.clearRect(0, 0, W, H);
+    ctx2d.fillStyle = "#38bdf8";
+    const step = Math.max(1, Math.floor(samples.length / W));
+    for (let x = 0; x < W; x++) {
+      const start = x * step;
+      let mn = 1, mx = -1;
+      for (let i = 0; i < step && start + i < samples.length; i++) {
+        const v = samples[start + i];
+        if (v < mn) mn = v; if (v > mx) mx = v;
+      }
+      if (mx < mn) continue;
+      const y1 = (1 - mx) * (H * 0.45) + H * 0.05;
+      const y2 = (1 - mn) * (H * 0.45) + H * 0.05;
+      ctx2d.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+    }
+  }
+
+  let audioCtx = null, warmed = false;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); }
+      catch (_) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function toBuffer(ac, chunk) {
+    if (ac.sampleRate === 24000) {
+      const buf = ac.createBuffer(1, chunk.length, 24000);
+      buf.copyToChannel(chunk, 0);
+      return buf;
+    }
+    const ratio = ac.sampleRate / 24000;
+    const n = Math.max(1, Math.round(chunk.length * ratio));
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i / ratio, i0 = Math.floor(p), i1 = Math.min(chunk.length - 1, i0 + 1), f = p - i0;
+      out[i] = chunk[i0] * (1 - f) + chunk[i1] * f;
+    }
+    const buf = ac.createBuffer(1, n, ac.sampleRate);
+    buf.copyToChannel(out, 0);
+    return buf;
+  }
+
+  speakBtn.addEventListener("click", function () {
+    const text = textInput.value.trim() || "Hello from System Zero.";
+    const ipa = englishToIpa(text);
+    const ids = V.idsFromIpa(ipa, CFG.phoneme_id_map);
+    if (!V.checkIds(ids).ok) { metaBadge.textContent = "bad ids"; return; }
+    speakBtn.disabled = true;
+    metaBadge.textContent = "synthesizing locally…";
+    try {
+      if (!warmed) { for (const _c of V.streamIds(weights, ids)) { /* warm the JIT, stays silent */ } warmed = true; }
+      const ac = ensureAudio();
+      const t0 = performance.now();
+      const it = V.streamIds(weights, ids, { firstChunkFrames: 4, chunkFrames: 128 });
+      let firstMs = null, total = 0, played = 0;
+      const startAt = ac.currentTime + 0.03;
+      const all = [];
+      for (const chunk of it) {
+        if (firstMs === null) firstMs = performance.now() - t0;
+        all.push(chunk); total += chunk.length;
+        const src = ac.createBufferSource();
+        src.buffer = toBuffer(ac, chunk);
+        src.connect(ac.destination);
+        src.start(startAt + played / 24000);
+        played += chunk.length;
+      }
+      const synthMs = performance.now() - t0;
+      const merged = new Float32Array(total);
+      let o = 0;
+      for (const c of all) { merged.set(c, o); o += c.length; }
+      drawWave(merged);
+      $("kFirst").textContent = firstMs.toFixed(1) + " ms";
+      $("kSynth").textContent = synthMs.toFixed(1) + " ms";
+      $("kDur").textContent = (total / 24000).toFixed(2) + " s";
+      $("kCost").textContent = "$0";
+      metaBadge.textContent = "S0 · " + ids.length + " phoneme ids · unpadded";
+      planOut.textContent = "ipa: " + ipa + "\nids: [" + ids.join(", ") + "]  (no PAD 0 tokens)\n"
+        + total + " samples @ 24 kHz = " + (total / 24000).toFixed(2) + " s · first chunk " + firstMs.toFixed(1) + " ms · $0";
+    } catch (err) {
+      metaBadge.textContent = "error: " + err.message;
+    } finally {
+      speakBtn.disabled = false;
+    }
+  });
+
+  verifyBtn.addEventListener("click", async function () {
+    verifyBtn.disabled = true;
+    metaBadge.textContent = "verifying…";
+    try {
+      const v = await V.verifyCartridge({ id: "en-hfc-26k", bytes: bin });
+      loadBadge.textContent = v.ok ? (v.modelBytes.toLocaleString() + " B · SHA-256 ok") : "SHA-256 FAILED";
+      planOut.textContent = JSON.stringify({
+        ok: v.ok, id: v.id, modelBytes: v.modelBytes, expectedBytes: MODEL_BYTES,
+        modelSha256: v.modelSha256, expectedSha256: MODEL_SHA256, storedNumbers: v.storedNumbers, errors: v.errors
+      }, null, 2);
+      metaBadge.textContent = v.ok ? "cartridge verified" : "cartridge rejected";
+    } catch (err) {
+      metaBadge.textContent = "error: " + err.message;
+    } finally { verifyBtn.disabled = false; }
+  });
+
+  planBtn.addEventListener("click", function () {
+    const mode = routeSel.value;
+    const plan = V.planVoice({
+      text: textInput.value.trim() || "Hello from System Zero.",
+      voice: "en-hfc-26k",
+      language: "en",
+      cached: mode === "s1",
+      quality: mode === "s2" ? "neural" : "fast"
+    });
+    planOut.textContent = JSON.stringify({
+      tier: plan.tier, reason: plan.reason, voice: plan.voice, chars: plan.chars,
+      costUsd: plan.costUsd, gpuRequired: plan.gpuRequired, networkRequired: plan.networkRequired,
+      firstChunkTargetMs: plan.firstChunkTargetMs, offlineCapable: plan.offlineCapable,
+      s2FallbackCostUsd: plan.s2FallbackCostUsd
+    }, null, 2);
+    metaBadge.textContent = "route: " + plan.tier;
+    $("kCost").textContent = "$" + plan.costUsd;
+    $("kCost").className = plan.costUsd > 0 ? "v warn" : "v good";
+  });
+})();
+</script>
+</body></html>

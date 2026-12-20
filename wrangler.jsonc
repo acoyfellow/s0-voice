@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "s0-voice",
+  "account_id": "29db7c74093386544fed8046ef083a4b",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "s0-voice.customer0.dev", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# s0-voice proof gate. Exit 0 only if every check passes.
+#   1. src/domain/ purity — zero node: imports
+#   2. cartridge integrity (53,254 B + SHA-256), unpadded ids, real synthesis, <50 ms first chunk
+#   3. full node --test suite (domain, routing, worker /mcp + /status.json + /llms.txt, browser bundle)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo "=== s0-voice proof gate ==="
+echo "node $(node -v)"
+
+echo
+echo "--- 1/3 domain purity: zero node: imports in src/domain/"
+if grep -rn "node:" src/domain/; then
+  echo "FAIL: host node: import found in src/domain/"
+  exit 1
+fi
+if grep -rnE "require\(|process\.|__dirname|import\(['\"]fs" src/domain/; then
+  echo "FAIL: host-only API found in src/domain/"
+  exit 1
+fi
+echo "PASS  src/domain/ has zero node: imports (5 runtime files, no fs/process/require)"
+
+echo
+echo "--- 2/3 cartridge integrity + unpadded synthesis + first-chunk latency"
+MEAS_LOG="$(mktemp)"
+trap 'rm -f "$MEAS_LOG"' EXIT
+node scripts/proof.mjs | tee "$MEAS_LOG"
+MEAS_PASS=$(grep -c "^PASS " "$MEAS_LOG" || true)
+MEAS_FAIL=$(grep -c "^FAIL " "$MEAS_LOG" || true)
+if [ "$MEAS_FAIL" != "0" ]; then
+  echo "FAIL: $MEAS_FAIL measurement check(s) failed"
+  exit 1
+fi
+
+echo
+echo "--- 3/3 node --test test/*.test.mjs"
+TEST_LOG="$(mktemp)"
+trap 'rm -f "$MEAS_LOG" "$TEST_LOG"' EXIT
+node --test test/*.test.mjs > "$TEST_LOG" 2>&1 || { cat "$TEST_LOG"; echo "FAIL: node --test failed"; exit 1; }
+tail -n 9 "$TEST_LOG"
+TEST_PASS=$(grep -E "^# pass " "$TEST_LOG" | awk '{print $3}')
+TEST_FAIL=$(grep -E "^# fail " "$TEST_LOG" | awk '{print $3}')
+if [ "$TEST_FAIL" != "0" ] || [ "$TEST_PASS" = "0" ]; then
+  cat "$TEST_LOG"
+  echo "FAIL: $TEST_FAIL test(s) failed"
+  exit 1
+fi
+
+TOTAL=$((MEAS_PASS + TEST_PASS + 1))
+echo
+echo "=== gate summary ==="
+echo "domain purity ............ PASS (1 check)"
+echo "measurement checks ....... PASS ($MEAS_PASS/$MEAS_PASS)"
+echo "node --test .............. PASS ($TEST_PASS/$TEST_PASS)"
+echo "total .................... $TOTAL/$TOTAL checks passed"
+node -e 'const r=JSON.parse(require("fs").readFileSync("proof/last-gate.json","utf8")); console.log(`first-chunk latency ...... ${r.firstChunk.msMedianWarm} ms (median of 7, warm, 4-frame first chunk = ${r.firstChunk.samples} samples)`); console.log(`synthesis ................ ${r.synthesis.samples} samples = ${r.synthesis.durationSec} s @ ${r.synthesis.sampleRate} Hz, peak ${r.synthesis.peak}, padFree=${r.synthesis.padFree}`); console.log(`cartridge ................ ${r.cartridge.modelBytes} B sha256 ${r.cartridge.modelSha256}`); console.log(`cost ..................... $${r.costUsd} · gpu=${r.gpu}`);'
+echo "PASS: all $TOTAL checks passed"
+exit 0

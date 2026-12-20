@@ -1,0 +1,25 @@
+{
+  "name": "s0-voice",
+  "version": "0.1.0",
+  "description": "System 0 Voice: composable zero-GPU edge/browser TTS built on a 53 KB sanoTTS cartridge, with a Cloudflare Worker, MCP, and an honest S0/S1/S2 routing contract.",
+  "type": "module",
+  "exports": {
+    ".": "./src/domain/index.js",
+    "./domain": "./src/domain/index.js"
+  },
+  "files": [
+    "src/domain",
+    "src/cartridges",
+    "src/generated",
+    "src/index.js",
+    "src/mcp.js",
+    "src/status.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "bash proof/gate.sh",
+    "deploy": "wrangler deploy"
+  },
+  "license": "MIT"
+}
