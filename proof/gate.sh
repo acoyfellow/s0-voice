@@ -34,10 +34,10 @@ if [ "$MEAS_FAIL" != "0" ]; then
 fi
 
 echo
-echo "--- 3/3 node --test test/*.test.mjs"
+echo "--- 3/3 node --test --test-reporter=tap test/*.test.mjs"
 TEST_LOG="$(mktemp)"
 trap 'rm -f "$MEAS_LOG" "$TEST_LOG"' EXIT
-node --test test/*.test.mjs > "$TEST_LOG" 2>&1 || { cat "$TEST_LOG"; echo "FAIL: node --test failed"; exit 1; }
+node --test --test-reporter=tap test/*.test.mjs > "$TEST_LOG" 2>&1 || { cat "$TEST_LOG"; echo "FAIL: node --test failed"; exit 1; }
 tail -n 9 "$TEST_LOG"
 TEST_PASS=$(grep -E "^# pass " "$TEST_LOG" | awk '{print $3}')
 TEST_FAIL=$(grep -E "^# fail " "$TEST_LOG" | awk '{print $3}')

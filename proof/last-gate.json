@@ -1,7 +1,7 @@
 {
   "schema": "s0-voice.gate.v1",
-  "generatedAt": "2026-12-20T15:48:25.762Z",
-  "node": "v22.23.4",
+  "generatedAt": "2026-12-20T15:50:04.238Z",
+  "node": "v26.15.0",
   "cartridge": {
     "id": "en-hfc-26k",
     "model": "tiny_f16.bin",
@@ -38,17 +38,17 @@
   "firstChunk": {
     "frames": 4,
     "samples": 768,
-    "msMedianWarm": 3.35,
-    "msMinWarm": 3.12,
-    "msMaxWarm": 3.78,
+    "msMedianWarm": 1.56,
+    "msMinWarm": 1.51,
+    "msMaxWarm": 1.68,
     "runs": [
-      3.12,
-      3.21,
-      3.28,
-      3.35,
-      3.68,
-      3.73,
-      3.78
+      1.51,
+      1.52,
+      1.53,
+      1.56,
+      1.58,
+      1.59,
+      1.68
     ]
   },
   "costUsd": 0,
