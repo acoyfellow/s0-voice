@@ -1,6 +1,6 @@
 {
   "schema": "s0-voice.eval.v1",
-  "generatedAt": "2026-12-20T23:27:30.159Z",
+  "generatedAt": "2026-12-20T23:29:17.608Z",
   "host": {
     "node": "v22.23.4",
     "platform": "linux",
@@ -10,16 +10,16 @@
     "id": "en-hfc-26k",
     "bytes": 53254,
     "tamperRejected": true,
-    "coldParseMs": 4.26
+    "coldParseMs": 4.084
   },
   "benchmark": {
     "firstChunkWarm25Runs": {
       "frames": 4,
       "samples": 768,
       "audioMs": 32,
-      "p50Ms": 6.52,
-      "p95Ms": 8.18,
-      "maxMs": 10.45
+      "p50Ms": 7.01,
+      "p95Ms": 8.92,
+      "maxMs": 10.57
     },
     "tiers": [
       {
@@ -28,10 +28,10 @@
         "chars": 13,
         "phonemeIds": 15,
         "audioSec": 1.216,
-        "firstChunkP50Ms": 3.48,
-        "fullSynthP50Ms": 14.74,
-        "rtf": 0.0121,
-        "realtimeFactor": 82.5,
+        "firstChunkP50Ms": 5.15,
+        "fullSynthP50Ms": 15.16,
+        "rtf": 0.0125,
+        "realtimeFactor": 80.2,
         "peak": 0.268,
         "rms": 0.0311
       },
@@ -41,10 +41,10 @@
         "chars": 32,
         "phonemeIds": 37,
         "audioSec": 2.283,
-        "firstChunkP50Ms": 6.5,
-        "fullSynthP50Ms": 34.11,
-        "rtf": 0.0149,
-        "realtimeFactor": 66.9,
+        "firstChunkP50Ms": 6.15,
+        "fullSynthP50Ms": 29.3,
+        "rtf": 0.0128,
+        "realtimeFactor": 77.9,
         "peak": 0.224,
         "rms": 0.0388
       },
@@ -54,10 +54,10 @@
         "chars": 58,
         "phonemeIds": 63,
         "audioSec": 3.317,
-        "firstChunkP50Ms": 9.51,
-        "fullSynthP50Ms": 48.79,
-        "rtf": 0.0147,
-        "realtimeFactor": 68,
+        "firstChunkP50Ms": 11.36,
+        "fullSynthP50Ms": 40.09,
+        "rtf": 0.0121,
+        "realtimeFactor": 82.7,
         "peak": 0.219,
         "rms": 0.0387
       },
@@ -67,10 +67,10 @@
         "chars": 103,
         "phonemeIds": 112,
         "audioSec": 6.101,
-        "firstChunkP50Ms": 16.81,
-        "fullSynthP50Ms": 92.22,
-        "rtf": 0.0151,
-        "realtimeFactor": 66.2,
+        "firstChunkP50Ms": 15.16,
+        "fullSynthP50Ms": 79.87,
+        "rtf": 0.0131,
+        "realtimeFactor": 76.4,
         "peak": 0.215,
         "rms": 0.0407
       }
@@ -249,7 +249,7 @@
       "artifactSize": "53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)",
       "sizeMultiplier": "1x",
       "runtime": "Pure JS / Static C (30 KB arena) — no GPU, no WASM",
-      "firstChunkLatency": "6.52 ms Node · <25 ms browser",
+      "firstChunkLatency": "7.01 ms Node · <25 ms browser",
       "offlineWorker": "Yes (Browser, Node, CF Worker, ARM64 Linux)",
       "costPer1MChars": "$0",
       "bestFor": "Short agent reflex & status speech in constrained/offline/edge stacks",

@@ -200,7 +200,7 @@ function renderEvalAuditHtml() {
 
 let html = readText("src/page/landing.template.html");
 const subs = {
-  __OBEL_FONT_B64__: read("src/page/ObelMono-VF.woff2").toString("base64"),
+  __PAPER_FONT_B64__: read("src/page/PaperMono-VF.woff2").toString("base64"),
   __MODEL_B64__: bin.toString("base64"),
   __PHONEME_CONFIG_JSON__: cfgText.trim(),
   __MODEL_SHA256__: sha256,

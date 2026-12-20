@@ -262,7 +262,7 @@ test("Worker: GET / is the self-contained obsidian demo, silent by default", asy
   const html = await res.text();
   assert.match(html, /#0a0a0a/);
   assert.match(html, /#38bdf8/);
-  assert.match(html, /Obel Mono/);
+  assert.match(html, /Paper Mono/);
   assert.match(html, /data:font\/woff2;base64,/);
   assert.match(html, /s0-voice/);
   assert.match(html, /Speak · S0 · 53 KB/);
