@@ -8,6 +8,8 @@ Worker target: https://s0-voice.customer0.dev (deploy with `npx wrangler deploy`
 
 `s0-voice` packages Ampixa Labs' 53 KB `sanoTTS` runtime (`en-hfc-26k`, MIT) as a composable library plus a Cloudflare Worker / Spore app: a pure `src/domain/` with no Node built-ins, a multi-voice cartridge registry with SHA-256 integrity, an honest S0/S1/S2 routing contract, and an MCP surface any agent can call.
 
+**Live now:** the demo is served by Spore at https://spore.customer0.dev/apps/acoyfellow/s0-voice/ (headless Chromium rendered it and the page parsed the 53,254 B cartridge). The Worker target `s0-voice.customer0.dev` is not deployed.
+
 > Status: experimental, 0.1. `status.json` lists exactly what is proven and what is not.
 
 ## The routing contract
@@ -28,7 +30,7 @@ Worker target: https://s0-voice.customer0.dev (deploy with `npx wrangler deploy`
 | Integrity | `verifyCartridge()` accepts the real bytes, rejects a single flipped byte |
 | Phoneme ids | unpadded `BOS..EOS`, **zero PAD (0) tokens**; a padded variant would render 41,216 samples instead of 26,880 |
 | Synthesis | `hello world` (`həlˈoʊ wˈɜːld`) → **26,880 samples = 1.120 s @ 24 kHz**, peak 0.208 |
-| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **3.16 ms** median of 7 (warm) |
+| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **~3 ms** median of 7 (warm; 3.16–3.4 ms across runs — exact number in `proof/last-gate.json`) |
 | Cost | $0, no GPU, no network |
 | Gate | **29/29 checks, exit 0** |
 

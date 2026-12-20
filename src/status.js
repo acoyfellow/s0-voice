@@ -8,6 +8,7 @@ export const STATUS = {
     "First-chunk latency through streamIds() (firstChunkFrames=4 -> 768 samples) measured in proof/gate.sh on this host; the exact number is written to proof/last-gate.json on each gate run.",
     "src/domain/ contains zero node: imports (grep-checked by proof/gate.sh).",
     "Worker surface verified by node --test against worker.fetch: GET /, /llms.txt, /status.json, /favicon.svg, /cartridges/en-hfc-26k/tiny_f16.bin, POST /mcp (initialize, tools/list, tools/call).",
+    "Live Spore app https://spore.customer0.dev/apps/acoyfellow/s0-voice/ served the self-contained demo; headless Chromium (Cloudflare Browser Run) rendered it and the page reported '53,254 B cartridge parsed' — the inline S0Voice bundle and base64 cartridge executed in a real browser, silent until Speak is pressed.",
     "S0 marginal cost is $0: no GPU, no network, no metered API call. planVoice() returns costUsd 0 for S0 and S1."
   ],
   notProven: [
@@ -18,7 +19,7 @@ export const STATUS = {
     "S2 cloud neural TTS is a routing contract only — no provider is wired, called, or billed in this repo. The S2 cost figure is a list-price estimate, not an invoice.",
     "S1 cached-clip tier is a contract and a plan flag; this Worker does not populate or read an edge cache.",
     "English text -> IPA in the demo and in s0_voice_synth_stats uses a small built-in lexicon plus spelling heuristics, not espeak. Unlisted words fall back to letter rules and can sound wrong.",
-    "The in-browser demo was syntax- and bundle-checked in Node (vm); it was not exercised in a real browser by this gate."
+    "The in-browser demo was exercised in headless Chromium (render + cartridge parse verified), but the audio path (AudioContext streaming of streamIds chunks) was not listened to or asserted by an automated browser test."
   ],
   cartridges: [
     {
