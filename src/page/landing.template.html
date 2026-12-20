@@ -71,6 +71,15 @@
   pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); overflow: auto; white-space: pre-wrap; }
   code { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
   pre code { background: none; border: none; padding: 0; }
+  .tok-cm { color: var(--faint); font-style: italic; }
+  .tok-kw { color: #c084fc; }
+  .tok-str { color: var(--good); }
+  .tok-num { color: var(--warn); }
+  .tok-fn { color: var(--field); }
+  .tok-flag { color: #fbbf24; }
+  .tok-cmd { color: var(--field); }
+  .tok-key { color: #7dd3fc; }
+  .tok-op { color: var(--dim); }
   .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
   footer { padding-top: 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   .hero { padding: 54px 0 38px; }
@@ -206,7 +215,7 @@
       <div class="card">
         <span class="tag">1 · browser / offline PWA</span>
         <h3>src/domain/index.js or s0-voice.iife.js</h3>
-        <pre>// self-contained: 53 KB cartridge + bundle, no network
+        <pre data-lang="js">// self-contained: 53 KB cartridge + bundle, no network
 import { textToIds, streamIds, parseBlob } from "s0-voice";
 const { ipa, ids } = textToIds("Build passed.", phonemeConfig);
 for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
@@ -217,7 +226,7 @@ for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
       <div class="card">
         <span class="tag">2 · local CLI / agent hook</span>
         <h3>bin/s0-voice.mjs</h3>
-        <pre># zero dependencies, silent by default — writes 24 kHz WAV
+        <pre data-lang="sh"># zero dependencies, silent by default — writes 24 kHz WAV
 git clone https://github.com/acoyfellow/s0-voice
 node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
 
@@ -231,7 +240,7 @@ node s0-voice/bin/s0-voice.mjs --plan "Approval needed." --neural</pre>
       <div class="card">
         <span class="tag">3 · agent MCP</span>
         <h3>https://s0-voice.customer0.dev/mcp</h3>
-        <pre># JSON-RPC 2.0: initialize · tools/list · tools/call
+        <pre data-lang="sh"># JSON-RPC 2.0: initialize · tools/list · tools/call
 # tools:
 #   s0_voice_list          cartridges + tiers
 #   s0_voice_verify        size + SHA-256 + parse
@@ -244,7 +253,7 @@ curl -s https://s0-voice.customer0.dev/mcp \
       <div class="card">
         <span class="tag">4 · constrained Linux ARM64</span>
         <h3>targets/arm64-linux/</h3>
-        <pre># dependency-free C runtime, 30 KB arena
+        <pre data-lang="sh"># dependency-free C runtime, 30 KB arena
 cd targets/arm64-linux
 zig cc -target aarch64-linux-musl -O3 -static -s \
   snt_tiny.c snt_tiny_cli.c -lm -o snt_tiny_aarch64
@@ -259,7 +268,7 @@ zig cc -target aarch64-linux-musl -O3 -static -s \
   <section>
     <h2>Composable library</h2>
     <p class="sub">Pure <code>src/domain/</code> &mdash; zero <code>node:</code> imports, zero I/O, zero network. The same modules run in a browser, a Worker isolate, and the Node CLI.</p>
-    <pre>// pure src/domain/ — zero node: imports
+    <pre data-lang="js">// pure src/domain/ — zero node: imports
 import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
 
 const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + parse
