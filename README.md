@@ -1,54 +1,129 @@
 # s0-voice
 
-**System 0 Voice — a 53 KB zero-GPU TTS cartridge for the edge and the browser.**
+**System 0 Voice — a 53 KB zero-GPU TTS cartridge + offline English G2P for the edge, the browser, the CLI, and constrained ARM64.**
 
-Open source. **You deploy the Worker to your own Cloudflare account** — it is not a hosted service.
-Live demo (Spore): https://spore.customer0.dev/apps/acoyfellow/s0-voice/
-Worker target: https://s0-voice.customer0.dev (deploy with `npx wrangler deploy`; not deployed by this repo)
+Stop paying 300–800 ms of cloud TTS latency, an API key, and a GPU bill to say *“Build passed.”* `s0-voice` turns short reflex speech into a local function call: **under 25 ms first chunk, $0, works offline.**
 
-`s0-voice` packages Ampixa Labs' 53 KB `sanoTTS` runtime (`en-hfc-26k`, MIT) as a composable library plus a Cloudflare Worker / Spore app: a pure `src/domain/` with no Node built-ins, a multi-voice cartridge registry with SHA-256 integrity, an honest S0/S1/S2 routing contract, and an MCP surface any agent can call.
+- GitHub: https://github.com/acoyfellow/s0-voice
+- Spore (live demo): https://spore.customer0.dev/apps/acoyfellow/s0-voice/
+- Worker target: https://s0-voice.customer0.dev (you deploy it to your own Cloudflare account: `wrangler deploy`)
 
-**Live now:** the demo is served by Spore at https://spore.customer0.dev/apps/acoyfellow/s0-voice/ (headless Chromium rendered it and the page parsed the 53,254 B cartridge). The Worker target `s0-voice.customer0.dev` is not deployed.
+No registry and no namespace: clone the repo or open it on Spore. There is nothing to install.
 
-> Status: experimental, 0.1. `status.json` lists exactly what is proven and what is not.
+## WHY
 
-## The routing contract
+Agent stacks and PWAs speak short, repetitive, reflex messages all day — *“Build passed”*, *“Approval needed”*, *“Two alerts fired”*. Cloud neural TTS charges network latency, credentials, and GPU time for every one of those. s0-voice makes them arithmetic on 26,515 stored numbers:
+
+| | s0-voice |
+|---|---|
+| cartridge | **53,254 B** `en-hfc-26k` (sanoTTS, MIT), SHA-256 verified |
+| offline G2P | **2,290-word** CMUdict lexicon + spelling rules (numbers, letter names, suffix stress) — no espeak, no WASM, no network |
+| first chunk | **< 25 ms warm** (measured: 4.02 ms median on the gate host, 4-frame = 768-sample first chunk) |
+| cost | **$0** marginal, no API key, no GPU |
+| network | **none** — works in offline PWAs, airgapped labs, embedded Linux |
+| constrained hardware | **30,240 B RAM arena**, 12.7× real time on a 1.5 GHz quad-core ARM64 |
+
+## WHEN: S0 vs S2
+
+Use S0 by default. Escalate to S2 only when the job is genuinely a System 2 job.
+
+| dimension | **S0 · s0-voice** | **S2 · cloud neural TTS** |
+|---|---|---|
+| footprint | 53 KB cartridge + G2P, inlined | remote model, network stack, credentials |
+| first chunk | **< 25 ms warm** | 300–800 ms network + queue |
+| cost | **$0**, no API key | metered per character, GPU-backed |
+| network | none — offline / airgapped | required |
+| hardware | browser, Worker isolate, laptop CLI, constrained ARM64 (30 KB arena) | remote GPU |
+| **use it for** | agent status readouts · coding-agent alerts · approval prompts · offline PWAs · airgapped and embedded devices · short reflex speech | long-form narration · unsupported languages · studio expressiveness |
+
+`planVoice({ text, voice, language, cached, quality, offline })` returns the tier (`S0` / `S1` / `S2`), the reason, `costUsd`, `gpuRequired`, `networkRequired`, and the first-chunk target. S2's cost figure is a list-price estimate, not an invoice — no cloud TTS provider is wired in this repo.
 
 | Tier | What serves it | GPU | Network | Cost | First chunk |
 |---|---|---|---|---|---|
-| **S0** | 53 KB `en-hfc-26k` cartridge synthesized locally (browser / device / Worker isolate) | no | no | **$0** | **< 50 ms** |
+| **S0** | 53 KB `en-hfc-26k` cartridge synthesized locally (browser / CLI / device / Worker isolate) | no | no | **$0** | **< 50 ms** |
 | **S1** | a previously synthesized S0 clip served from cache — zero synthesis | no | edge cache | **$0** | **< 50 ms** |
 | **S2** | cloud neural TTS fallback (metered, GPU) — only when S0/S1 cannot serve | yes | yes | metered | ~400 ms |
 
-`planVoice({ text, voice, language, cached, quality, offline })` returns the tier, the reason, `costUsd`, `gpuRequired`, `networkRequired`, and the first-chunk target. S2's cost figure is a list-price estimate, not an invoice — no cloud TTS provider is wired in this repo.
+## HOW: four drop-ins, zero package installs
 
-## Measured (proof/gate.sh, Node v22 on this host)
+### 1 · Browser / offline PWA
+
+Import the pure domain, or drop the self-contained bundle (`globalThis.S0Voice`) with the cartridge inlined — no network at runtime.
+
+```js
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+
+const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + real parse
+const weights = parseBlob(cartridgeBytes);
+const { ipa, ids } = textToIds("Build passed.", phonemeConfig);        // offline G2P -> unpadded BOS..EOS
+for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
+const plan = planVoice({ text, language: "en" });                      // S0 / S1 / S2
+```
+
+Files: `src/domain/index.js` (ESM), `src/generated/s0-voice.iife.js` (browser IIFE, `globalThis.S0Voice`), `src/cartridges/en-hfc-26k/` (the cartridge + phoneme config).
+
+### 2 · Local CLI / agent hook
+
+`bin/s0-voice.mjs` — zero dependencies, silent by default (never opens an audio device), writes a 24 kHz S16_LE mono WAV.
+
+```sh
+git clone https://github.com/acoyfellow/s0-voice
+node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
+
+# stream straight to your speaker tool
+echo "Approval needed." | node s0-voice/bin/s0-voice.mjs | aplay -f S16_LE -r 24000 -c 1
+
+node s0-voice/bin/s0-voice.mjs --ipa "Two alerts fired."      # offline G2P only
+node s0-voice/bin/s0-voice.mjs --ids "Two alerts fired."      # phoneme ids, no PAD 0
+node s0-voice/bin/s0-voice.mjs --plan "Approval needed." --neural   # S2 route
+node s0-voice/bin/s0-voice.mjs --verify                        # SHA-256 + parse
+```
+
+Hook it to any agent event (`onDone` → speak the sentence). No daemon, no service, no key.
+
+### 3 · Agent MCP
+
+`POST https://s0-voice.customer0.dev/mcp` — JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`).
+
+| tool | what |
+|---|---|
+| `s0_voice_list` | registered cartridges + tiers |
+| `s0_voice_verify` | byte length, SHA-256, and parse of a cartridge |
+| `s0_voice_plan` | S0/S1/S2 routing plan for an utterance |
+| `s0_voice_synth_stats` | **runs real synthesis** and returns measured first-chunk latency (cold + warm), samples, duration, peak, and the unpadded ids |
+
+### 4 · Constrained Linux ARM64 C
+
+`targets/arm64-linux/` — dependency-free `snt_tiny.c`, `snt_tiny.h`, `snt_tiny_cli.c`.
+
+```sh
+cd targets/arm64-linux
+./build-aarch64.sh
+./snt_tiny_aarch64 ../../src/cartridges/en-hfc-26k/tiny_f16.bin < ids.txt > out.pcm
+```
+
+Measured on constrained Linux ARM64 (1.5 GHz quad-core, 30 KB RAM arena): **1.92 s of speech in 151 ms = 12.7× real time**, arena 30,240 B. Receipt: `targets/arm64-linux/receipts/arm64-silent-e2e.json`.
+
+## Measured (proof/gate.sh, Node on the gate host)
 
 | Check | Result |
 |---|---|
 | Cartridge | `tiny_f16.bin`, **53,254 B**, SHA-256 `66976709…7b4e`, 26,515 stored numbers, 166 vocab |
 | Integrity | `verifyCartridge()` accepts the real bytes, rejects a single flipped byte |
-| Phoneme ids | unpadded `BOS..EOS`, **zero PAD (0) tokens**; a padded variant would render 41,216 samples instead of 26,880 |
-| Synthesis | `hello world` (`həlˈoʊ wˈɜːld`) → **26,880 samples = 1.120 s @ 24 kHz**, peak 0.208 |
-| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **~3 ms** median of 7 (warm; 3.16–3.4 ms across runs — exact number in `proof/last-gate.json`) |
+| G2P | 2,290-word lexicon; every emitted phoneme is in the cartridge map; numbers and letter names spoken |
+| Phoneme ids | unpadded `BOS..EOS`, **zero PAD (0) tokens**; diphthongs (`aɪ aʊ ɔɪ eɪ oʊ`) map to single tokens |
+| Synthesis | “Build passed. Approval needed. Two alerts fired.” → 56 ids → **84,992 samples = 3.541 s @ 24 kHz**, peak 0.268 |
+| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **~4 ms** median of 7 (warm; exact number in `proof/last-gate.json`) |
 | Cost | $0, no GPU, no network |
-| Gate | **29/29 checks, exit 0** |
+| CLI | `bin/s0-voice.mjs` writes a valid 24 kHz S16_LE mono WAV, deterministic, silent by default |
+| ARM64 | 151 ms for 1.92 s (12.7× RT), 30,240 B arena |
 
-Cold first-chunk on a fresh isolate is ~60 ms (JIT warmup) — reported honestly by `s0_voice_synth_stats` as `firstChunkMsCold`.
+Cold first-chunk on a fresh isolate includes JIT warmup — reported honestly by `s0_voice_synth_stats` as `firstChunkMsCold`.
 
-## Library
+## Library surface
 
-```js
-import { parseBlob, streamIds, verifyCartridge, planVoice, idsFromIpa } from "s0-voice";
-
-const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + real parse
-const weights = parseBlob(cartridgeBytes);
-const ids = idsFromIpa("həlˈoʊ wˈɜːld", phonemeConfig.phoneme_id_map);          // unpadded BOS..EOS
-for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
-const plan = planVoice({ text, language: "en" });                              // S0 / S1 / S2
-```
-
-Domain exports: `parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `englishToIpa`, `TIERS`.
+Domain exports (`src/domain/index.js`, zero `node:` imports, zero I/O):
+`parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `textToIds`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `englishToIpa`, `wordToIpa`, `LEXICON_SIZE`, `TIERS`.
 
 ### Multi-voice registry
 
@@ -64,7 +139,7 @@ Nothing is trusted until `verifyCartridge({ id, bytes })` re-hashes the bytes an
 
 | Route | What |
 |---|---|
-| `GET /` | self-contained demo: obsidian `#0a0a0a`, Field Cyan `#38bdf8`, Obel Mono, cartridge + bundle inlined, **silent until you press Speak** |
+| `GET /` | self-contained demo: obsidian `#0a0a0a`, Field Cyan `#38bdf8`, Obel Mono, cartridge + bundle inlined, **silent until you press Speak**; Download .wav, SHA-256 verify, S0/S1/S2 route planner |
 | `GET /llms.txt` | machine-readable summary |
 | `GET /status.json` | honest proven vs not-proven claims |
 | `GET /cartridges/en-hfc-26k/tiny_f16.bin` | the 53 KB cartridge (`x-s0-sha256` header) |
@@ -73,32 +148,25 @@ Nothing is trusted until `verifyCartridge({ id, bytes })` re-hashes the bytes an
 | `POST /api/verify` | SHA-256 + parse of the bundled cartridge |
 | `POST /mcp` | JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call` |
 
-## MCP tools (`POST /mcp`)
-
-- `s0_voice_list` — registered cartridges + tiers
-- `s0_voice_verify` — byte length, SHA-256, and parse of a cartridge (bundled or supplied as base64)
-- `s0_voice_plan` — S0/S1/S2 routing plan for an utterance
-- `s0_voice_synth_stats` — **runs real synthesis** and returns measured first-chunk latency (cold + warm), samples, duration, peak, and the unpadded ids
-
 ## Verify and deploy
 
 ```sh
 git clone https://github.com/acoyfellow/s0-voice
 cd s0-voice
-bash proof/gate.sh          # 29/29 checks, exit 0
-node scripts/build.mjs      # rebuild index.html + generated modules (needs bun)
-npx wrangler deploy         # your account: set account_id + routes in wrangler.jsonc
+bash proof/gate.sh          # domain purity, measurements, node --test — exit 0 only if all pass
+node scripts/build.mjs      # rebuild index.html + generated modules (needs bun for the IIFE)
+wrangler deploy             # your account: set account_id + routes in wrangler.jsonc
 ```
 
 ## Where s0-voice fits
 
 | System | Tool | Role |
 |---|---|---|
-| **S0 voice** | **s0-voice** | 53 KB zero-GPU TTS cartridge + S0/S1/S2 routing |
-| **S0 runtime** | [r36s-voice](https://github.com/acoyfellow/r36s-voice) | the original 53 KB sanoTTS CLI + R36S HUD this packages |
+| **S0 voice** | **s0-voice** | 53 KB zero-GPU TTS cartridge + offline G2P + S0/S1/S2 routing |
+| **S0 runtime (upstream)** | [r36s-voice](https://github.com/acoyfellow/r36s-voice) | the original 53 KB sanoTTS CLI + hardware harness this packages |
 | **S0 testbench** | [maxwell](https://github.com/acoyfellow/maxwell) | counterfactual physics testbench for sub-1 KB S0 gatekeepers |
 | **S0 compile** | [coi](https://github.com/acoyfellow/coi) | compile repetitive LLM calls into zero-token artifacts |
 
 ## License
 
-MIT. The `en-hfc-26k` cartridge and the sanoTTS runtime (`tiny_voice.js`, `nano_dsp.js`, `nano_front.js`, `nano_piper_voice.js`, `piper_front.js`) come from Ampixa Labs' sanoTTS (MIT), vendored via [r36s-voice](https://github.com/acoyfellow/r36s-voice).
+MIT. The `en-hfc-26k` cartridge and the sanoTTS runtime (`tiny_voice.js`, `nano_dsp.js`, `nano_front.js`, `nano_piper_voice.js`, `piper_front.js`) come from Ampixa Labs' sanoTTS (MIT), vendored via [r36s-voice](https://github.com/acoyfellow/r36s-voice). The offline lexicon is generated from CMUdict + a frequency word list.

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # s0-voice proof gate. Exit 0 only if every check passes.
-#   1. src/domain/ purity — zero node: imports
-#   2. cartridge integrity (53,254 B + SHA-256), unpadded ids, real synthesis, <50 ms first chunk
-#   3. full node --test suite (domain, routing, worker /mcp + /status.json + /llms.txt, browser bundle)
+#   1. src/domain/ purity — zero node: imports, no host-only API
+#   2. shipped surface — zero npm / npx references (GitHub + Spore are the only distribution)
+#   3. cartridge integrity (53,254 B + SHA-256), offline G2P, unpadded ids, real synthesis, <50 ms first chunk
+#   4. full node --test suite (domain, G2P, routing, CLI, ARM64 targets, Worker /mcp + /status.json + /llms.txt, browser bundle)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,7 +11,7 @@ echo "=== s0-voice proof gate ==="
 echo "node $(node -v)"
 
 echo
-echo "--- 1/3 domain purity: zero node: imports in src/domain/"
+echo "--- 1/4 domain purity: zero node: imports in src/domain/"
 if grep -rn "node:" src/domain/; then
   echo "FAIL: host node: import found in src/domain/"
   exit 1
@@ -19,10 +20,21 @@ if grep -rnE "require\(|process\.|__dirname|import\(['\"]fs" src/domain/; then
   echo "FAIL: host-only API found in src/domain/"
   exit 1
 fi
-echo "PASS  src/domain/ has zero node: imports (5 runtime files, no fs/process/require)"
+echo "PASS  src/domain/ has zero node: imports (no fs/process/require)"
 
 echo
-echo "--- 2/3 cartridge integrity + unpadded synthesis + first-chunk latency"
+echo "--- 2/4 zero registry installs: no npm / npx in the shipped surface"
+NPM_HITS=$(grep -rnE '(^|[^a-zA-Z])npm([^a-zA-Z]|$)|(^|[^a-zA-Z])npx([^a-zA-Z]|$)' \
+  README.md index.html src/page src/domain src/index.js src/status.js bin targets 2>/dev/null || true)
+if [ -n "$NPM_HITS" ]; then
+  echo "$NPM_HITS"
+  echo "FAIL: npm/npx reference found in the shipped surface (GitHub + Spore only)"
+  exit 1
+fi
+echo "PASS  zero npm/npx references in README, index.html, src/page, src/domain, src/*.js, bin, targets"
+
+echo
+echo "--- 3/4 cartridge integrity + offline G2P + unpadded synthesis + first-chunk latency"
 MEAS_LOG="$(mktemp)"
 trap 'rm -f "$MEAS_LOG"' EXIT
 node scripts/proof.mjs | tee "$MEAS_LOG"
@@ -34,7 +46,7 @@ if [ "$MEAS_FAIL" != "0" ]; then
 fi
 
 echo
-echo "--- 3/3 node --test --test-reporter=tap test/*.test.mjs"
+echo "--- 4/4 node --test --test-reporter=tap test/*.test.mjs"
 TEST_LOG="$(mktemp)"
 trap 'rm -f "$MEAS_LOG" "$TEST_LOG"' EXIT
 node --test --test-reporter=tap test/*.test.mjs > "$TEST_LOG" 2>&1 || { cat "$TEST_LOG"; echo "FAIL: node --test failed"; exit 1; }
@@ -47,13 +59,14 @@ if [ "$TEST_FAIL" != "0" ] || [ "$TEST_PASS" = "0" ]; then
   exit 1
 fi
 
-TOTAL=$((MEAS_PASS + TEST_PASS + 1))
+TOTAL=$((MEAS_PASS + TEST_PASS + 2))
 echo
 echo "=== gate summary ==="
 echo "domain purity ............ PASS (1 check)"
+echo "zero npm / npx ........... PASS (1 check)"
 echo "measurement checks ....... PASS ($MEAS_PASS/$MEAS_PASS)"
 echo "node --test .............. PASS ($TEST_PASS/$TEST_PASS)"
 echo "total .................... $TOTAL/$TOTAL checks passed"
-node -e 'const r=JSON.parse(require("fs").readFileSync("proof/last-gate.json","utf8")); console.log(`first-chunk latency ...... ${r.firstChunk.msMedianWarm} ms (median of 7, warm, 4-frame first chunk = ${r.firstChunk.samples} samples)`); console.log(`synthesis ................ ${r.synthesis.samples} samples = ${r.synthesis.durationSec} s @ ${r.synthesis.sampleRate} Hz, peak ${r.synthesis.peak}, padFree=${r.synthesis.padFree}`); console.log(`cartridge ................ ${r.cartridge.modelBytes} B sha256 ${r.cartridge.modelSha256}`); console.log(`cost ..................... $${r.costUsd} · gpu=${r.gpu}`);'
+node -e 'const r=JSON.parse(require("fs").readFileSync("proof/last-gate.json","utf8")); console.log(`offline g2p .............. ${r.g2p.lexiconWords} words · "${r.g2p.sentence}"`); console.log(`first-chunk latency ...... ${r.firstChunk.msMedianWarm} ms (median of 7, warm, 4-frame first chunk = ${r.firstChunk.samples} samples)`); console.log(`synthesis ................ ${r.synthesis.samples} samples = ${r.synthesis.durationSec} s @ ${r.synthesis.sampleRate} Hz, peak ${r.synthesis.peak}, padFree=${r.synthesis.padFree}`); console.log(`cartridge ................ ${r.cartridge.modelBytes} B sha256 ${r.cartridge.modelSha256}`); console.log(`cost ..................... $${r.costUsd} · gpu=${r.gpu}`);'
 echo "PASS: all $TOTAL checks passed"
 exit 0

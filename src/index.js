@@ -6,17 +6,34 @@ import { LANDING_HTML, MARK_SVG } from "./generated/landing.js";
 import { CARTRIDGE_ID, MODEL_BYTES, MODEL_SHA256 } from "./generated/cartridge.js";
 
 const LLMS_TXT = `# s0-voice — System 0 Voice
-> Composable zero-GPU edge/browser TTS: a 53 KB sanoTTS voice cartridge (en-hfc-26k) that speaks offline in under 50 ms for $0, with cloud neural TTS only as an S2 fallback.
+> Stop paying cloud TTS latency (300-800 ms), API keys, and GPU bills for short reflex speech. A 53 KB zero-GPU voice cartridge + 2,290-word offline English G2P that speaks in under 25 ms for $0 — browser, CLI, Worker isolate, MCP, or constrained ARM64.
 
 Site: https://s0-voice.customer0.dev
 Repo: https://github.com/acoyfellow/s0-voice
 Spore: https://spore.customer0.dev/apps/acoyfellow/s0-voice/
 
+## Why
+- Cloud neural TTS is S2: 300-800 ms network + queue, an API key, and a GPU bill per utterance.
+- s0-voice is S0: 53 KB cartridge, local arithmetic, no GPU, no network, $0 marginal cost.
+- Built for agent status readouts, coding-agent alerts, approval prompts, offline PWAs, airgapped and embedded devices.
+
+## When (S0 vs S2)
+- S0 (this library): agent status readouts, coding-agent alerts, approval prompts, offline PWAs, airgapped/embedded devices, short reflex speech.
+- S2 (cloud neural TTS): long-form narration, unsupported languages, studio expressiveness.
+- S1: a previously synthesized S0 clip served from cache — zero synthesis, $0.
+
+## How (no registry, no install step — GitHub or Spore only)
+- Browser / offline PWA: import from src/domain/index.js, or drop the self-contained src/generated/s0-voice.iife.js (globalThis.S0Voice).
+- Local CLI / agent hook: node bin/s0-voice.mjs "Build passed." --out build.wav  (zero dependencies, silent by default)
+- Agent MCP: POST https://s0-voice.customer0.dev/mcp (JSON-RPC 2.0)
+- Constrained ARM64 C: targets/arm64-linux/ (snt_tiny.c, snt_tiny.h, snt_tiny_cli.c; 30,240 B arena; 12.7x real time on a 1.5 GHz quad-core)
+
 ## What it is
-- Pure src/domain/ (zero node: imports): parseBlob, synthesizeIds, streamIds, verifyCartridge, planVoice, idsFromIpa.
+- Pure src/domain/ (zero node: imports): parseBlob, synthesizeIds, streamIds, textToIds, verifyCartridge, planVoice, idsFromIpa, englishToIpa.
+- Offline G2P: 2,290-word CMUdict lexicon + spelling rules (numbers, letter names, suffix stress) -> espeak en-us IPA. No espeak, no WASM, no network.
 - Multi-voice cartridge registry with SHA-256 integrity verification. Bundled: en-hfc-26k (53,254 B, 26,515 stored numbers, 24 kHz mono Float32).
-- Routing contract: S0 = 53 KB local/browser synthesis (<50 ms first chunk, $0, no GPU) · S1 = cached S0 clip ($0) · S2 = cloud neural TTS fallback (metered, GPU).
-- Phoneme ids are unpadded BOS..EOS: no Piper interleaved PAD (0) tokens.
+- Phoneme ids are unpadded BOS..EOS: no Piper interleaved PAD (0) tokens; diphthongs (aɪ aʊ ɔɪ eɪ oʊ) map to single tokens.
+- Streaming: streamIds(weights, ids, { firstChunkFrames: 4 }) yields 768 samples (~32 ms of audio) first.
 
 ## HTTP
 GET  /                                        interactive demo (silent by default)
@@ -36,7 +53,11 @@ POST /mcp             JSON-RPC 2.0: initialize, tools/list, tools/call
 - s0_voice_synth_stats   run real synthesis and return measured first-chunk latency, samples, duration, peak
 
 ## Library
-import { parseBlob, streamIds, verifyCartridge, planVoice, idsFromIpa } from "s0-voice";
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+
+## CLI
+node bin/s0-voice.mjs "Build passed." --out build.wav
+node bin/s0-voice.mjs --ipa "Approval needed." | --plan | --verify | --list | --help
 `;
 
 function jsonRes(data, status = 200, extraHeaders = {}) {

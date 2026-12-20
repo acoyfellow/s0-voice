@@ -17,16 +17,27 @@ export function hasPadIds(ids) {
  */
 export function idsFromIpa(ipa, phonemeIdMap, { bos = true, eos = true } = {}) {
   if (!phonemeIdMap || typeof phonemeIdMap !== "object") throw new TypeError("s0-voice: phonemeIdMap is required");
+  const s = String(ipa ?? "");
   const ids = [];
-  if (bos) ids.push(BOS_ID);
-  for (const ch of String(ipa ?? "")) {
-    const mapped = phonemeIdMap[ch];
-    if (!mapped) continue;
+  const push = (mapped) => {
     if (Array.isArray(mapped)) {
       for (const id of mapped) if (id !== PAD_ID) ids.push(id);
-    } else if (mapped !== PAD_ID) {
+    } else if (mapped && mapped !== PAD_ID) {
       ids.push(mapped);
     }
+  };
+  if (bos) ids.push(BOS_ID);
+  // Longest match first: the Piper map keys diphthongs (aɪ, aʊ, ɔɪ, eɪ, oʊ) as single
+  // multi-codepoint phonemes, and emitting them as one token is what the cartridge was trained on.
+  for (let i = 0; i < s.length; ) {
+    const pair = s.slice(i, i + 2);
+    if (pair.length === 2 && phonemeIdMap[pair] !== undefined) {
+      push(phonemeIdMap[pair]);
+      i += 2;
+      continue;
+    }
+    push(phonemeIdMap[s[i]]);
+    i += 1;
   }
   if (eos) ids.push(EOS_ID);
   return ids;

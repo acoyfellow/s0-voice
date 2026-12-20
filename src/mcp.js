@@ -11,6 +11,7 @@ import {
   hasCartridge,
   idsFromPhonemeConfig,
   idsFromIpa,
+  textToIds,
   checkIds,
   hasPadIds,
   englishToIpa,
@@ -75,7 +76,7 @@ export const MCP_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        text: { type: "string", description: "English text (heuristic lexicon -> IPA)" },
+        text: { type: "string", description: "English text -> offline G2P (2,290-word lexicon + rules) -> IPA" },
         ipa: { type: "string", description: "IPA directly; overrides text" },
         ids: { type: "array", items: { type: "number" }, description: "Raw sanoTTS phoneme ids (BOS..EOS, no PAD 0); overrides text/ipa" },
         lengthScale: { type: "number", description: "Duration scale, default 1.0" },
@@ -87,8 +88,11 @@ export const MCP_TOOLS = [
 
 function resolveIds(args = {}) {
   if (Array.isArray(args.ids)) return { ids: args.ids.slice(), ipa: null };
-  const ipa = typeof args.ipa === "string" && args.ipa.length ? args.ipa : englishToIpa(String(args.text ?? "Hello from System Zero."));
-  return { ids: idsFromPhonemeConfig(ipa, PHONEME_CONFIG), ipa };
+  if (typeof args.ipa === "string" && args.ipa.length) {
+    return { ids: idsFromPhonemeConfig(args.ipa, PHONEME_CONFIG), ipa: args.ipa };
+  }
+  // Offline English G2P (2,290-word CMUdict lexicon + spelling rules) -> unpadded ids.
+  return textToIds(String(args.text ?? "Hello from System Zero."), PHONEME_CONFIG);
 }
 
 /** Real synthesis + measured latency. Not a stub: it parses the cartridge and streams PCM. */

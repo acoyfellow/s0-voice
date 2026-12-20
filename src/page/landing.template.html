@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0a">
 <title>s0-voice · System 0 Voice · 53 KB zero-GPU edge TTS</title>
-<meta name="description" content="Composable zero-GPU edge/browser TTS: a 53 KB sanoTTS voice cartridge that speaks offline in under 50 ms for $0, with cloud neural TTS only as fallback.">
+<meta name="description" content="Stop paying cloud TTS latency and GPU bills for short reflex speech. s0-voice is a 53 KB zero-GPU TTS cartridge that speaks offline in under 25 ms for $0 — browser, CLI, Worker, MCP, or constrained ARM64.">
 <link rel="canonical" href="https://s0-voice.customer0.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -45,9 +45,11 @@
   .links a { color: var(--dim); text-decoration: none; font-family: var(--mono); font-size: 12.5px; }
   .links a:hover { color: var(--field); }
   .eyebrow { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--field); margin-bottom: 14px; }
-  h1 { font-size: clamp(34px, 5.8vw, 54px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 16px; max-width: 20ch; }
-  h2 { font-size: 19px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 14px; }
-  .lead { font-size: 17px; line-height: 1.55; color: var(--dim); max-width: 62ch; margin: 0 0 24px; }
+  h1 { font-size: clamp(34px, 5.8vw, 54px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 16px; max-width: 22ch; }
+  h2 { font-size: 19px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 6px; }
+  h3 { font-size: 14px; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 8px; font-family: var(--mono); }
+  .sub { color: var(--dim); font-size: 14px; margin: 0 0 16px; max-width: 70ch; }
+  .lead { font-size: 17px; line-height: 1.55; color: var(--dim); max-width: 64ch; margin: 0 0 24px; }
   .lead strong { color: var(--ink); font-weight: 500; }
   section { padding: 34px 0; border-top: 1px solid var(--line); }
   button, select, input[type="text"] { font: 500 13px/1 var(--sans); padding: 10px 13px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
@@ -63,8 +65,12 @@
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { font: 500 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  td.s0 { color: var(--ink); }
+  td.s2 { color: var(--dim); }
   pre, code { font-family: var(--mono); font-size: 12.5px; }
   pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); overflow: auto; white-space: pre-wrap; }
+  code { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  pre code { background: none; border: none; padding: 0; }
   .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
   footer { padding-top: 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   .hero { padding: 54px 0 38px; }
@@ -72,7 +78,7 @@
   .bench-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
   .bench-body { padding: 18px; background: var(--bg); display: grid; gap: 14px; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr !important; } }
   .kpi { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
   .kpi .k { font: 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
   .kpi .v { font: 600 17px/1.2 var(--mono); margin-top: 5px; }
@@ -82,6 +88,12 @@
   .cta a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font: 500 13px/1 var(--sans); }
   .cta a:hover { border-color: var(--field); color: var(--field); }
   .cta a svg { width: 16px; height: 16px; display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .card p { margin: 0; color: var(--dim); font-size: 13.5px; }
+  .card .tag { font: 500 11px/1 var(--mono); color: var(--field); text-transform: uppercase; letter-spacing: 0.06em; }
+  .bench-note { font: 12.5px/1.6 var(--mono); color: var(--dim); }
+  .bench-note b { color: var(--ink); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -98,15 +110,16 @@
 
   <header class="hero">
     <div class="eyebrow">System 0 Voice · zero-GPU edge TTS · 53 KB cartridge</div>
-    <h1>Voice that costs nothing to speak.</h1>
+    <h1>Stop paying 400 ms and a GPU bill to say &ldquo;build passed&rdquo;.</h1>
     <p class="lead">
-      <strong>s0-voice</strong> is a composable TTS library and Cloudflare Worker built on Ampixa Labs' <strong>53 KB sanoTTS cartridge</strong> (<code>en-hfc-26k</code>). It synthesizes in the browser, on the device, or inside a Worker isolate — <strong>no GPU, no network, $0</strong> — and routes to cloud neural TTS only when S0 cannot serve the request.
+      <strong>s0-voice</strong> is a composable TTS library, CLI, and Cloudflare Worker built on Ampixa Labs' <strong>53 KB sanoTTS cartridge</strong> (<code>en-hfc-26k</code>) plus a 2,290-word offline English G2P. It synthesizes in the browser, in your terminal, on the device, or inside a Worker isolate &mdash; <strong>no GPU, no network, no API key, $0</strong> &mdash; and routes to cloud neural TTS only when S0 genuinely cannot serve the request.
     </p>
     <div class="row">
       <span class="pill accent">53,254 B cartridge</span>
       <span class="pill">SHA-256 verified</span>
-      <span class="pill">&lt; 50 ms first chunk</span>
+      <span class="pill">&lt; 25 ms warm first chunk</span>
       <span class="pill">$0 synthesis</span>
+      <span class="pill">works offline</span>
       <span class="pill">MCP /mcp</span>
     </div>
   </header>
@@ -115,13 +128,15 @@
     <div class="bench-bar">
       <div class="row">
         <span class="pill accent" id="loadBadge">loading cartridge…</span>
+        <span class="pill" id="lexBadge">offline G2P</span>
       </div>
       <span class="pill" id="metaBadge">silent by default</span>
     </div>
     <div class="bench-body">
-      <input type="text" id="textInput" value="Hello from System Zero." aria-label="Text to speak" autocomplete="off" spellcheck="false">
+      <input type="text" id="textInput" value="Build passed. Approval needed. Two alerts fired." aria-label="Text to speak" autocomplete="off" spellcheck="false">
       <div class="row">
         <button class="primary" id="speakBtn">Speak · S0 · 53 KB</button>
+        <button id="wavBtn">Download .wav</button>
         <button id="verifyBtn">Verify cartridge SHA-256</button>
         <select id="routeSel" aria-label="Routing scenario">
           <option value="s0">route: local cartridge (S0)</option>
@@ -131,49 +146,132 @@
         <button id="planBtn">Plan route</button>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k">first chunk</div><div class="v" id="kFirst">—</div></div>
+        <div class="kpi"><div class="k">first chunk (warm)</div><div class="v" id="kFirst">—</div></div>
         <div class="kpi"><div class="k">full synth</div><div class="v" id="kSynth">—</div></div>
         <div class="kpi"><div class="k">audio</div><div class="v" id="kDur">—</div></div>
         <div class="kpi"><div class="k">cost</div><div class="v good" id="kCost">$0</div></div>
       </div>
       <canvas id="wave" width="900" height="96"></canvas>
-      <div class="plan" id="planOut">S0 = local cartridge · S1 = cached clip · S2 = cloud neural TTS fallback. Nothing is fetched and nothing plays until you press Speak.</div>
+      <div class="plan" id="planOut">S0 = local cartridge · S1 = cached clip · S2 = cloud neural TTS fallback. Type any English sentence: the 2,290-word offline G2P turns it into IPA, the 53 KB cartridge turns IPA into 24 kHz PCM, and 4-frame streaming starts playback in one hop. Nothing is fetched and nothing plays until you press Speak.</div>
     </div>
   </div>
 
   <section>
-    <h2>The routing contract</h2>
+    <h2>WHY s0-voice</h2>
+    <p class="sub">Agent stacks and PWAs speak short, repetitive, reflex messages all day: <em>“Build passed”</em>, <em>“Approval needed”</em>, <em>“Two alerts fired”</em>. Cloud neural TTS charges 300&ndash;800 ms of network latency, an API key, and a GPU bill for every one of those. s0-voice makes them a local function call.</p>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag">latency</span>
+        <h3>25 ms, not 400 ms</h3>
+        <p>No round trip, no cold model download, no queue. The cartridge is 53 KB &mdash; smaller than one hero image &mdash; and streams its first 4 frames in a few milliseconds.</p>
+      </div>
+      <div class="card">
+        <span class="tag">cost</span>
+        <h3>$0 marginal, no API key</h3>
+        <p>No GPU, no metered endpoint, no key to rotate. S0 synthesis is arithmetic on 26,515 stored numbers. The cloud is an explicit S2 fallback, never the default.</p>
+      </div>
+      <div class="card">
+        <span class="tag">offline</span>
+        <h3>Works with the network off</h3>
+        <p>Offline PWAs, airgapped lab machines, and embedded Linux boards keep talking. G2P is an embedded 2,290-word CMUdict lexicon plus spelling rules &mdash; no espeak, no WASM, no download.</p>
+      </div>
+      <div class="card">
+        <span class="tag">constrained</span>
+        <h3>Runs in 30 KB of RAM</h3>
+        <p>The same cartridge has a dependency-free C runtime for constrained Linux ARM64: a 1.5 GHz quad-core with a 30,240 B arena synthesized 1.92 s of speech in 151 ms &mdash; 12.7&times; real time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>WHEN: S0 vs S2</h2>
+    <p class="sub">Use S0 by default. Escalate to S2 only when the job is genuinely a System 2 job.</p>
     <table>
-      <thead><tr><th>tier</th><th>what serves it</th><th>gpu</th><th>network</th><th>cost</th><th>first chunk</th></tr></thead>
+      <thead><tr><th>dimension</th><th>S0 · s0-voice</th><th>S2 · cloud neural TTS</th></tr></thead>
       <tbody>
-        <tr><td><code>S0</code></td><td>53 KB <code>en-hfc-26k</code> cartridge synthesized locally (browser / device / Worker isolate)</td><td class="good">no</td><td class="good">no</td><td class="good">$0</td><td><strong>&lt; 50 ms</strong></td></tr>
-        <tr><td><code>S1</code></td><td>a previously synthesized S0 clip served from cache — zero synthesis</td><td class="good">no</td><td>edge cache</td><td class="good">$0</td><td><strong>&lt; 50 ms</strong></td></tr>
-        <tr><td><code>S2</code></td><td>cloud neural TTS fallback (metered, GPU) — only when S0/S1 cannot serve</td><td class="bad">yes</td><td>yes</td><td class="warn">metered</td><td>~400 ms</td></tr>
+        <tr><td>footprint</td><td class="s0">53 KB cartridge + 2,290-word G2P, inlined</td><td class="s2">remote model, network stack, credentials</td></tr>
+        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">__GATE_MS__</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
+        <tr><td>cost</td><td class="s0 good">$0 · no API key</td><td class="s2 warn">metered per character, GPU-backed</td></tr>
+        <tr><td>network</td><td class="s0 good">none &mdash; works offline / airgapped</td><td class="s2 bad">required</td></tr>
+        <tr><td>hardware</td><td class="s0 good">browser, Worker isolate, laptop CLI, constrained ARM64 (30 KB arena)</td><td class="s2">remote GPU</td></tr>
+        <tr><td><strong>use it for</strong></td><td class="s0">agent status readouts · coding-agent alerts · approval prompts · offline PWAs · airgapped and embedded devices · short reflex speech</td><td class="s2">long-form narration · unsupported languages · studio expressiveness</td></tr>
       </tbody>
     </table>
   </section>
 
   <section>
-    <h2>Composable library</h2>
-    <pre>// pure src/domain/ — zero node: imports
-import { parseBlob, streamIds, verifyCartridge, planVoice, idsFromIpa } from "s0-voice";
+    <h2>HOW: four drop-ins, zero package installs</h2>
+    <p class="sub">Everything ships from GitHub or canonical Spore. No registry, no namespace, no install step.</p>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag">1 · browser / offline PWA</span>
+        <h3>src/domain/index.js or s0-voice.iife.js</h3>
+        <pre>// self-contained: 53 KB cartridge + bundle, no network
+import { textToIds, streamIds, parseBlob } from "s0-voice";
+const { ipa, ids } = textToIds("Build passed.", phonemeConfig);
+for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
+  play(chunk); // 24 kHz mono Float32, first 4 frames = 768 samples
+}</pre>
+        <p>Or drop the single-file IIFE on a page: <code>globalThis.S0Voice</code>. This landing page is exactly that, with the cartridge inlined.</p>
+      </div>
+      <div class="card">
+        <span class="tag">2 · local CLI / agent hook</span>
+        <h3>bin/s0-voice.mjs</h3>
+        <pre># zero dependencies, silent by default — writes 24 kHz WAV
+git clone https://github.com/acoyfellow/s0-voice
+node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
 
-const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + parse
-const weights = parseBlob(cartridgeBytes);
-const ids = idsFromIpa("həlˈoʊ wˈɜːld", phonemeConfig.phoneme_id_map);   // unpadded BOS..EOS
-for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
-const plan = planVoice({ text, language: "en" });                       // S0 / S1 / S2</pre>
+# or stream straight to your speaker tool
+echo "Approval needed." | node s0-voice/bin/s0-voice.mjs | aplay -f S16_LE -r 24000 -c 1
+
+# route planning without synthesizing
+node s0-voice/bin/s0-voice.mjs --plan "Approval needed." --neural</pre>
+        <p>Hook it to any agent event: <code>onDone</code> &rarr; speak the sentence. No daemon, no service.</p>
+      </div>
+      <div class="card">
+        <span class="tag">3 · agent MCP</span>
+        <h3>https://s0-voice.customer0.dev/mcp</h3>
+        <pre># JSON-RPC 2.0: initialize · tools/list · tools/call
+# tools:
+#   s0_voice_list          cartridges + tiers
+#   s0_voice_verify        size + SHA-256 + parse
+#   s0_voice_plan          S0 / S1 / S2 route for an utterance
+#   s0_voice_synth_stats   real synthesis: first-chunk ms, samples, peak
+curl -s https://s0-voice.customer0.dev/mcp \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"s0_voice_synth_stats","arguments":{"text":"Build passed."}}}'</pre>
+      </div>
+      <div class="card">
+        <span class="tag">4 · constrained Linux ARM64</span>
+        <h3>targets/arm64-linux/</h3>
+        <pre># dependency-free C runtime, 30 KB arena
+cd targets/arm64-linux
+zig cc -target aarch64-linux-musl -O3 -static -s \
+  snt_tiny.c snt_tiny_cli.c -lm -o snt_tiny_aarch64
+
+# phoneme ids on stdin -> 24 kHz S16_LE PCM on stdout
+./snt_tiny_aarch64 ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt | aplay -f S16_LE -r 24000 -c 1</pre>
+        <p>Measured on constrained Linux ARM64 (1.5 GHz quad-core, 30 KB RAM arena): 1.92 s of speech in 151 ms &mdash; <strong>12.7&times; real time</strong>. Receipt: <code>targets/arm64-linux/receipts/arm64-silent-e2e.json</code>.</p>
+      </div>
+    </div>
   </section>
 
   <section>
-    <h2>Connect any agent (MCP)</h2>
-    <pre># MCP endpoint: https://s0-voice.customer0.dev/mcp  (JSON-RPC 2.0)
-# Tools: s0_voice_list, s0_voice_verify, s0_voice_plan, s0_voice_synth_stats
-# Self-host: git clone https://github.com/acoyfellow/s0-voice && cd s0-voice && npx wrangler deploy</pre>
+    <h2>Composable library</h2>
+    <p class="sub">Pure <code>src/domain/</code> &mdash; zero <code>node:</code> imports, zero I/O, zero network. The same modules run in a browser, a Worker isolate, and the Node CLI.</p>
+    <pre>// pure src/domain/ — zero node: imports
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+
+const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + parse
+const weights = parseBlob(cartridgeBytes);
+const { ipa, ids } = textToIds(text, phonemeConfig);                     // offline G2P -> unpadded BOS..EOS
+for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
+const plan = planVoice({ text, language: "en" });                        // S0 / S1 / S2</pre>
   </section>
 
   <section>
     <h2>Take it with you</h2>
+    <p class="sub">No registry, no namespace: clone it or open it on Spore.</p>
     <div class="cta">
       <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">__SPORE_SVG__<span>Open live Spore app</span></a>
       <a href="https://github.com/acoyfellow/s0-voice">__GITHUB_SVG__<span>acoyfellow/s0-voice</span></a>
@@ -203,16 +301,16 @@ const plan = planVoice({ text, language: "en" });                       // S0 / 
   }
 
   const V = globalThis.S0Voice;
-  const englishToIpa = V.englishToIpa;
   const $ = (id) => document.getElementById(id);
-  const textInput = $("textInput"), speakBtn = $("speakBtn"), verifyBtn = $("verifyBtn"),
+  const textInput = $("textInput"), speakBtn = $("speakBtn"), wavBtn = $("wavBtn"), verifyBtn = $("verifyBtn"),
         planBtn = $("planBtn"), routeSel = $("routeSel"), planOut = $("planOut"),
-        metaBadge = $("metaBadge"), loadBadge = $("loadBadge"), canvas = $("wave");
+        metaBadge = $("metaBadge"), loadBadge = $("loadBadge"), lexBadge = $("lexBadge"), canvas = $("wave");
   const ctx2d = canvas.getContext("2d");
 
   const bin = decodeB64(MODEL_B64);
   const weights = V.parseBlob(bin);
   loadBadge.textContent = bin.length.toLocaleString() + " B cartridge parsed";
+  if (typeof V.LEXICON_SIZE === "number") lexBadge.textContent = "offline G2P · " + V.LEXICON_SIZE.toLocaleString() + " words";
   $("kDur").textContent = "24 kHz";
 
   function drawWave(samples) {
@@ -234,7 +332,24 @@ const plan = planVoice({ text, language: "en" });                       // S0 / 
     }
   }
 
-  let audioCtx = null, warmed = false;
+  // 24 kHz S16_LE mono WAV, built in the page from the synthesized Float32 samples.
+  function encodeWav(samples) {
+    const dataBytes = samples.length * 2;
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const dv = new DataView(buf);
+    const w = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+    w(0, "RIFF"); dv.setUint32(4, 36 + dataBytes, true); w(8, "WAVE");
+    w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 24000, true); dv.setUint32(28, 48000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    w(36, "data"); dv.setUint32(40, dataBytes, true);
+    for (let i = 0; i < samples.length; i++) {
+      const v = Math.max(-1, Math.min(1, samples[i]));
+      dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  let audioCtx = null, warmed = false, lastSamples = null;
   function ensureAudio() {
     if (!audioCtx) {
       try { audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); }
@@ -261,46 +376,75 @@ const plan = planVoice({ text, language: "en" });                       // S0 / 
     return buf;
   }
 
+  function synthesize(text) {
+    const { ipa, ids } = V.textToIds(text, CFG);
+    if (!V.checkIds(ids).ok) throw new Error("bad phoneme ids");
+    // warm the JIT silently (no audio), so the measured first chunk is the warm number
+    if (!warmed) { for (const _c of V.streamIds(weights, ids)) { /* silent */ } warmed = true; }
+    const t0 = performance.now();
+    const it = V.streamIds(weights, ids, { firstChunkFrames: 4, chunkFrames: 128 });
+    const chunks = [];
+    let firstMs = null, total = 0;
+    for (const chunk of it) {
+      if (firstMs === null) firstMs = performance.now() - t0;
+      chunks.push(chunk); total += chunk.length;
+    }
+    const synthMs = performance.now() - t0;
+    const merged = new Float32Array(total);
+    let o = 0;
+    for (const c of chunks) { merged.set(c, o); o += c.length; }
+    return { ipa, ids, chunks, firstMs, synthMs, total, merged };
+  }
+
   speakBtn.addEventListener("click", function () {
-    const text = textInput.value.trim() || "Hello from System Zero.";
-    const ipa = englishToIpa(text);
-    const ids = V.idsFromIpa(ipa, CFG.phoneme_id_map);
-    if (!V.checkIds(ids).ok) { metaBadge.textContent = "bad ids"; return; }
+    const text = textInput.value.trim() || "Build passed.";
     speakBtn.disabled = true;
     metaBadge.textContent = "synthesizing locally…";
     try {
-      if (!warmed) { for (const _c of V.streamIds(weights, ids)) { /* warm the JIT, stays silent */ } warmed = true; }
+      const r = synthesize(text);
       const ac = ensureAudio();
-      const t0 = performance.now();
-      const it = V.streamIds(weights, ids, { firstChunkFrames: 4, chunkFrames: 128 });
-      let firstMs = null, total = 0, played = 0;
       const startAt = ac.currentTime + 0.03;
-      const all = [];
-      for (const chunk of it) {
-        if (firstMs === null) firstMs = performance.now() - t0;
-        all.push(chunk); total += chunk.length;
+      let played = 0;
+      for (const chunk of r.chunks) {
         const src = ac.createBufferSource();
         src.buffer = toBuffer(ac, chunk);
         src.connect(ac.destination);
         src.start(startAt + played / 24000);
         played += chunk.length;
       }
-      const synthMs = performance.now() - t0;
-      const merged = new Float32Array(total);
-      let o = 0;
-      for (const c of all) { merged.set(c, o); o += c.length; }
-      drawWave(merged);
-      $("kFirst").textContent = firstMs.toFixed(1) + " ms";
-      $("kSynth").textContent = synthMs.toFixed(1) + " ms";
-      $("kDur").textContent = (total / 24000).toFixed(2) + " s";
+      lastSamples = r.merged;
+      drawWave(r.merged);
+      $("kFirst").textContent = r.firstMs.toFixed(1) + " ms";
+      $("kSynth").textContent = r.synthMs.toFixed(1) + " ms";
+      $("kDur").textContent = (r.total / 24000).toFixed(2) + " s";
       $("kCost").textContent = "$0";
-      metaBadge.textContent = "S0 · " + ids.length + " phoneme ids · unpadded";
-      planOut.textContent = "ipa: " + ipa + "\nids: [" + ids.join(", ") + "]  (no PAD 0 tokens)\n"
-        + total + " samples @ 24 kHz = " + (total / 24000).toFixed(2) + " s · first chunk " + firstMs.toFixed(1) + " ms · $0";
+      metaBadge.textContent = "S0 · " + r.ids.length + " phoneme ids · unpadded";
+      planOut.textContent = "ipa: " + r.ipa + "\nids: [" + r.ids.join(", ") + "]  (no PAD 0 tokens)\n"
+        + r.total + " samples @ 24 kHz = " + (r.total / 24000).toFixed(2) + " s · first 4-frame chunk " + r.firstMs.toFixed(1) + " ms · $0 · no network";
     } catch (err) {
       metaBadge.textContent = "error: " + err.message;
     } finally {
       speakBtn.disabled = false;
+    }
+  });
+
+  wavBtn.addEventListener("click", function () {
+    try {
+      const text = textInput.value.trim() || "Build passed.";
+      const samples = lastSamples || synthesize(text).merged;
+      const blob = encodeWav(samples);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "s0-voice.wav";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      metaBadge.textContent = "wav · " + Math.round(samples.length / 24) / 100 + " s · 24 kHz S16_LE mono";
+      planOut.textContent = "wrote s0-voice.wav · " + blob.size + " B · 24 kHz S16_LE mono · " + samples.length + " samples · $0";
+    } catch (err) {
+      metaBadge.textContent = "error: " + err.message;
     }
   });
 
@@ -323,7 +467,7 @@ const plan = planVoice({ text, language: "en" });                       // S0 / 
   planBtn.addEventListener("click", function () {
     const mode = routeSel.value;
     const plan = V.planVoice({
-      text: textInput.value.trim() || "Hello from System Zero.",
+      text: textInput.value.trim() || "Build passed.",
       voice: "en-hfc-26k",
       language: "en",
       cached: mode === "s1",

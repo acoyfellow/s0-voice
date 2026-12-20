@@ -13,6 +13,8 @@ import {
   streamIds,
   verifyCartridge,
   idsFromPhonemeConfig,
+  textToIds,
+  LEXICON_SIZE,
   checkIds,
   hasPadIds,
   EN_HFC_26K,
@@ -44,9 +46,14 @@ tampered[20000] ^= 0xff;
 const bad = await verifyCartridge({ id: EN_HFC_26K.id, bytes: tampered });
 check("verifyCartridge() rejects a single flipped byte", bad.ok === false, bad.errors[0] || "");
 
-// 2. phoneme ids are unpadded ---------------------------------------------------------------------
-const IPA = "həlˈoʊ wˈɜːld";
-const ids = idsFromPhonemeConfig(IPA, cfg);
+// 2. offline English G2P + unpadded phoneme ids ---------------------------------------------------
+const SENTENCE = "Build passed. Approval needed. Two alerts fired.";
+check("offline G2P lexicon covers >= 2,000 English words", LEXICON_SIZE >= 2000, `${LEXICON_SIZE} words`);
+const { ipa: IPA, ids } = textToIds(SENTENCE, cfg);
+check("textToIds() maps arbitrary English to cartridge phonemes", ids.length > 10 && IPA.length > 10, `${ids.length} ids · ${IPA}`);
+for (const ch of IPA) {
+  if (!cfg.phoneme_id_map[ch]) { check(`G2P phoneme ${JSON.stringify(ch)} is in the cartridge map`, false, IPA); break; }
+}
 check("ids contain no PAD (0) token", !hasPadIds(ids), `ids=[${ids.join(",")}]`);
 check("ids are BOS..EOS", ids[0] === 1 && ids[ids.length - 1] === 2 && checkIds(ids).ok, `${ids.length} ids`);
 
@@ -92,6 +99,7 @@ const receipt = {
   generatedAt: new Date().toISOString(),
   node: process.version,
   cartridge: { id: EN_HFC_26K.id, model: meta.model, modelBytes: bytes.length, modelSha256: sha, storedNumbers: storedNumbers(w) },
+  g2p: { lexiconWords: LEXICON_SIZE, sentence: SENTENCE },
   synthesis: { ipa: IPA, ids, idCount: ids.length, padFree: !hasPadIds(ids), samples: pcm.length, durationSec: +durSec.toFixed(3), peak: +peak.toFixed(4), sampleRate: SAMPLE_RATE },
   firstChunk: { frames: 4, samples: firstChunkSamples, msMedianWarm: +median.toFixed(2), msMinWarm: +runs[0].toFixed(2), msMaxWarm: +runs[6].toFixed(2), runs: runs.map((r) => +r.toFixed(2)) },
   costUsd: 0,

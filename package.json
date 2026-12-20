@@ -1,11 +1,12 @@
 {
   "name": "s0-voice",
-  "version": "0.1.0",
-  "description": "System 0 Voice: composable zero-GPU edge/browser TTS built on a 53 KB sanoTTS cartridge, with a Cloudflare Worker, MCP, and an honest S0/S1/S2 routing contract.",
+  "version": "0.2.0",
+  "description": "System 0 Voice: composable zero-GPU edge/browser TTS built on a 53 KB sanoTTS cartridge with offline English G2P, a zero-dep CLI, a Cloudflare Worker + MCP surface, a constrained ARM64 C runtime, and an honest S0/S1/S2 routing contract.",
   "type": "module",
   "exports": {
     ".": "./src/domain/index.js",
-    "./domain": "./src/domain/index.js"
+    "./domain": "./src/domain/index.js",
+    "./iife": "./src/generated/s0-voice.iife.js"
   },
   "files": [
     "src/domain",
@@ -13,13 +14,19 @@
     "src/generated",
     "src/index.js",
     "src/mcp.js",
-    "src/status.js"
+    "src/status.js",
+    "bin",
+    "targets"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "verify": "bash proof/gate.sh",
+    "cli": "node bin/s0-voice.mjs",
     "deploy": "wrangler deploy"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "bin": {
+    "s0-voice": "./bin/s0-voice.mjs"
+  }
 }

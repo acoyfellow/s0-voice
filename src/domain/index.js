@@ -50,8 +50,11 @@ export {
   checkIds
 } from "./phonemes.js";
 
-// --- heuristic English -> IPA (no espeak needed) ------------------------------------------------
-export { LEX, wordToIpa, englishToIpa, ipaForText } from "./g2p.js";
+// --- offline English G2P: 2,290-word CMUdict lexicon + spelling rules (no espeak, no WASM) ------
+export { LEX, LEXICON, LEXICON_SIZE, wordToIpa, englishToIpa, ipaForText } from "./g2p.js";
+
+// --- English text -> unpadded phoneme ids (G2P + longest-match Piper id map) ---------------------
+export { textToIds } from "./text.js";
 
 // --- S0 / S1 / S2 routing contract ---------------------------------------------------------------
 export {

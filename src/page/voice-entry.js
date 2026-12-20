@@ -4,7 +4,8 @@ import { parse_blob, synthesize_ids, stream_ids, stored_numbers, sha256Hex } fro
 import { idsFromIpa, idsFromPhonemeConfig, checkIds, hasPadIds, BOS_ID, EOS_ID } from "../domain/phonemes.js";
 import { EN_HFC_26K, listCartridges, getCartridge, verifyCartridge } from "../domain/cartridge.js";
 import { TIERS, planVoice, estimateS2CostUsd } from "../domain/routing.js";
-import { englishToIpa, wordToIpa, ipaForText } from "../domain/g2p.js";
+import { englishToIpa, wordToIpa, ipaForText, LEXICON_SIZE } from "../domain/g2p.js";
+import { textToIds } from "../domain/text.js";
 
 globalThis.S0Voice = {
   parseBlob: parse_blob,
@@ -14,6 +15,7 @@ globalThis.S0Voice = {
   sha256Hex,
   idsFromIpa,
   idsFromPhonemeConfig,
+  textToIds,
   checkIds,
   hasPadIds,
   BOS_ID,
@@ -27,5 +29,6 @@ globalThis.S0Voice = {
   estimateS2CostUsd,
   englishToIpa,
   wordToIpa,
-  ipaForText
+  ipaForText,
+  LEXICON_SIZE
 };
