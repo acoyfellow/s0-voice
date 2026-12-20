@@ -198,7 +198,7 @@
       <thead><tr><th>dimension</th><th>S0 · s0-voice</th><th>S2 · cloud neural TTS</th></tr></thead>
       <tbody>
         <tr><td>footprint</td><td class="s0">53 KB cartridge + 2,290-word G2P, inlined</td><td class="s2">remote model, network stack, credentials</td></tr>
-        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">4.00 ms</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
+        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">3.77 ms</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
         <tr><td>cost</td><td class="s0 good">$0 · no API key</td><td class="s2 warn">metered per character, GPU-backed</td></tr>
         <tr><td>network</td><td class="s0 good">none &mdash; works offline / airgapped</td><td class="s2 bad">required</td></tr>
         <tr><td>hardware</td><td class="s0 good">browser, Worker isolate, laptop CLI, constrained ARM64 (30 KB arena)</td><td class="s2">remote GPU</td></tr>
@@ -1059,7 +1059,7 @@ const plan = planVoice({ text, language: "en" });                        // S0 /
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      metaBadge.textContent = "wav · " + Math.round(samples.length / 24) / 100 + " s · 24 kHz S16_LE mono";
+      metaBadge.textContent = "wav · " + (samples.length / 24000).toFixed(2) + " s · 24 kHz S16_LE mono";
       planOut.textContent = "wrote s0-voice.wav · " + blob.size + " B · 24 kHz S16_LE mono · " + samples.length + " samples · $0";
     } catch (err) {
       metaBadge.textContent = "error: " + err.message;

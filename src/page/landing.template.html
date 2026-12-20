@@ -441,7 +441,7 @@ const plan = planVoice({ text, language: "en" });                        // S0 /
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      metaBadge.textContent = "wav · " + Math.round(samples.length / 24) / 100 + " s · 24 kHz S16_LE mono";
+      metaBadge.textContent = "wav · " + (samples.length / 24000).toFixed(2) + " s · 24 kHz S16_LE mono";
       planOut.textContent = "wrote s0-voice.wav · " + blob.size + " B · 24 kHz S16_LE mono · " + samples.length + " samples · $0";
     } catch (err) {
       metaBadge.textContent = "error: " + err.message;
