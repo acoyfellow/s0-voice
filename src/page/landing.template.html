@@ -62,6 +62,14 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .pill { font: 500 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); background: var(--paper); }
   .pill.accent { color: var(--field); border-color: var(--field-border); background: var(--field-tint); }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .tbl-wrap table { margin: 0; }
+  .tbl-wrap th, .tbl-wrap td { padding: 10px 12px; }
+  .tbl-wrap tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; font: 500 10.5px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--dim); }
+  .badge.meas { color: var(--good); border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); }
+  .badge.pub { color: var(--dim); }
+  .limits { margin: 12px 0 0; padding: 14px 16px 14px 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--dim); font-size: 13.5px; display: grid; gap: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { font: 500 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -111,6 +119,7 @@
     <a class="brand" href="/">__MARK_SVG__<span>s0-voice</span></a>
     <div class="links">
       <a href="/llms.txt">llms.txt</a>
+      <a href="/eval.json">eval.json</a>
       <a href="/status.json">status.json</a>
       <a href="https://github.com/acoyfellow/s0-voice">github</a>
       <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">spore</a>
@@ -216,7 +225,7 @@
         <span class="tag">1 · browser / offline PWA</span>
         <h3>src/domain/index.js or s0-voice.iife.js</h3>
         <pre data-lang="js">// self-contained: 53 KB cartridge + bundle, no network
-import { textToIds, streamIds, parseBlob } from "s0-voice";
+import { textToIds, streamIds, parseBlob } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
 const { ipa, ids } = textToIds("Build passed.", phonemeConfig);
 for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
   play(chunk); // 24 kHz mono Float32, first 4 frames = 768 samples
@@ -269,7 +278,7 @@ zig cc -target aarch64-linux-musl -O3 -static -s \
     <h2>Composable library</h2>
     <p class="sub">Pure <code>src/domain/</code> &mdash; zero <code>node:</code> imports, zero I/O, zero network. The same modules run in a browser, a Worker isolate, and the Node CLI.</p>
     <pre data-lang="js">// pure src/domain/ — zero node: imports
-import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
 
 const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + parse
 const weights = parseBlob(cartridgeBytes);
@@ -277,6 +286,8 @@ const { ipa, ids } = textToIds(text, phonemeConfig);                     // offl
 for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
 const plan = planVoice({ text, language: "en" });                        // S0 / S1 / S2</pre>
   </section>
+
+__EVAL_AUDIT_HTML__
 
   <section>
     <h2>Take it with you</h2>
@@ -289,7 +300,7 @@ const plan = planVoice({ text, language: "en" });                        // S0 /
 
   <footer>
     <span>s0-voice · open source MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
-    <span><a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span><a href="/eval.json">eval.json</a> · <a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
   </footer>
 </div>
 

@@ -84,6 +84,120 @@ try {
 } catch { /* no receipt yet: keep the fallback */ }
 
 // --- landing page --------------------------------------------------------------------------------
+
+// --- competition audit, benchmark & eval HTML from proof/eval.json ------------------------------
+function renderEvalAuditHtml() {
+  let ev;
+  try {
+    ev = JSON.parse(readText("proof/eval.json"));
+  } catch {
+    return "";
+  }
+  const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fc = ev.benchmark.firstChunkWarm25Runs;
+  const arm = ev.benchmark.arm64HardwareReceipt;
+  const cost = ev.benchmark.costAt1MReflexCalls;
+
+  const compRows = ev.competition.map((c) => {
+    const isSelf = c.provenance === "measured";
+    const badge = isSelf ? '<span class="badge meas">measured</span>' : '<span class="badge pub">published</span>';
+    return `<tr>
+      <td class="${isSelf ? "s0" : "s2"}"><strong>${esc(c.name)}</strong><br>${badge} <span class="badge">${esc(c.tier)}</span></td>
+      <td class="${isSelf ? "s0" : "s2"}">${esc(c.artifactSize)}<br><small style="color:var(--faint)">${esc(c.sizeMultiplier)}</small></td>
+      <td class="${isSelf ? "s0" : "s2"}">${esc(c.firstChunkLatency)}</td>
+      <td class="${isSelf ? "s0" : "s2"}">${esc(c.costPer1MChars)}</td>
+      <td class="${isSelf ? "s0" : "s2"}">${esc(c.honestLimitation)}</td>
+    </tr>`;
+  }).join("\n");
+
+  const tierRows = ev.benchmark.tiers.map((t) => `<tr>
+      <td class="s0"><code>${esc(t.tier)}</code> (${t.words}w / ${t.chars} ch)</td>
+      <td class="s0">${t.audioSec.toFixed(2)} s</td>
+      <td class="s0">${t.firstChunkP50Ms.toFixed(2)} ms</td>
+      <td class="s0">${t.fullSynthP50Ms.toFixed(2)} ms</td>
+      <td class="s0">${t.rtf.toFixed(4)}</td>
+      <td class="s0"><strong>${t.realtimeFactor.toFixed(1)}&times; RT</strong></td>
+    </tr>`).join("\n");
+
+  const armRow = `<tr>
+      <td class="s0"><code>arm64-c</code> (1.5 GHz Cortex-A35, 30 KB arena)</td>
+      <td class="s0">${arm.audioSec.toFixed(2)} s</td>
+      <td class="s0">static C ELF (${(arm.binaryBytes / 1024).toFixed(1)} KB)</td>
+      <td class="s0">${arm.synthMs.toFixed(1)} ms</td>
+      <td class="s0">${arm.rtf.toFixed(4)}</td>
+      <td class="s0"><strong>${arm.realtimeFactor.toFixed(1)}&times; RT</strong></td>
+    </tr>`;
+
+  const bucketRows = Object.entries(ev.eval.g2p.byBucket).map(([name, b]) => `<tr>
+      <td class="s0"><code>${esc(name)}</code></td>
+      <td class="s0">${b.utterances}</td>
+      <td class="s0">${b.lexHits}/${b.words} (${b.lexiconHitRatePct}%)</td>
+      <td class="s0">${b.words - b.lexHits}</td>
+      <td class="s0"><span class="good">${b.passedAllChecks}/${b.utterances} PASS</span></td>
+    </tr>`).join("\n");
+
+  const limitItems = ev.eval.honestLimits.map((l) => `<li>${esc(l)}</li>`).join("\n");
+
+  return `  <section id="audit">
+    <h2>Research audit: competition, benchmark &amp; eval</h2>
+    <p class="sub">Every <code>s0-voice</code> number below is measured by <code>node scripts/eval.mjs</code> and served live at <a href="/eval.json">/eval.json</a>. Competitor rows cite published specs and are labeled <code>published</code>; never mixed with local hardware receipts.</p>
+
+    <h3>1 · Competitive landscape (53 KB S0 vs local neural vs cloud S2)</h3>
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr><th>Engine</th><th>Artifact size</th><th>First-chunk / startup</th><th>Cost / 1M chars</th><th>Honest trade-off</th></tr>
+        </thead>
+        <tbody>
+          ${compRows}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2 · Reproducible benchmark (warm Node ${esc(ev.host.node)} + physical ARM64 receipt)</h3>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><div class="k">First chunk p50 / p95</div><div class="v">${fc.p50Ms} / ${fc.p95Ms} ms</div></div>
+      <div class="kpi"><div class="k">Cold parseBlob()</div><div class="v">${ev.cartridge.coldParseMs} ms</div></div>
+      <div class="kpi"><div class="k">1M reflex calls (S0)</div><div class="v good">${cost.s0VoiceUsd}</div></div>
+      <div class="kpi"><div class="k">1M calls on S2 cloud</div><div class="v">${cost.openAiTts1Usd}&ndash;${cost.elevenLabsFlashV25Usd}</div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr><th>Utterance tier</th><th>Audio</th><th>First chunk (4 frames)</th><th>Full synth p50</th><th>RTF</th><th>Speed</th></tr>
+        </thead>
+        <tbody>
+          ${tierRows}
+          ${armRow}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3 · Eval scorecard (24 utterances · 12 routing checks · tamper fail-closed)</h3>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><div class="k">Lexicon hit rate</div><div class="v">${ev.eval.g2p.lexiconHitRatePct}%</div></div>
+      <div class="kpi"><div class="k">Acoustic &amp; signal</div><div class="v good">${ev.eval.acoustic.nonSilent}</div></div>
+      <div class="kpi"><div class="k">Stream vs batch</div><div class="v good">${ev.eval.acoustic.worstStreamAbsErr}</div></div>
+      <div class="kpi"><div class="k">S0/S1/S2 routing</div><div class="v good">${ev.eval.routing.passed}</div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr><th>Eval bucket</th><th>Utterances</th><th>Lexicon hits</th><th>Rule fallbacks</th><th>Signal + determinism</th></tr>
+        </thead>
+        <tbody>
+          ${bucketRows}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Honest limits: when to escalate to S2</h3>
+    <ul class="limits">
+      ${limitItems}
+    </ul>
+  </section>`;
+}
+
 let html = readText("src/page/landing.template.html");
 const subs = {
   __OBEL_FONT_B64__: read("src/page/ObelMono-VF.woff2").toString("base64"),
@@ -95,7 +209,8 @@ const subs = {
   __MARK_SVG__: MARK_SVG,
   __SPORE_SVG__: SPORE_SVG,
   __GITHUB_SVG__: GITHUB_SVG,
-  __GATE_MS__: gateMs
+  __GATE_MS__: gateMs,
+  __EVAL_AUDIT_HTML__: renderEvalAuditHtml()
 };
 for (const [k, v] of Object.entries(subs)) {
   if (!html.includes(k)) throw new Error(`template placeholder missing: ${k}`);

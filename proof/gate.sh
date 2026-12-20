@@ -31,13 +31,20 @@ if [ -n "$NPM_HITS" ]; then
   echo "FAIL: npm/npx reference found in the shipped surface (GitHub + Spore only)"
   exit 1
 fi
-echo "PASS  zero npm/npx references in README, index.html, src/page, src/domain, src/*.js, bin, targets"
+BARE_HITS=$(grep -rnE "from [\"']s0-voice[\"']" README.md index.html src/page src/domain src/index.js src/status.js bin targets 2>/dev/null || true)
+if [ -n "$BARE_HITS" ]; then
+  echo "$BARE_HITS"
+  echo "FAIL: bare package import found (use canonical Spore or GitHub URL, never a registry namespace)"
+  exit 1
+fi
+echo "PASS  zero npm/npx references and zero bare package imports in shipped surface"
 
 echo
 echo "--- 3/4 cartridge integrity + offline G2P + unpadded synthesis + first-chunk latency"
 MEAS_LOG="$(mktemp)"
 trap 'rm -f "$MEAS_LOG"' EXIT
 node scripts/proof.mjs | tee "$MEAS_LOG"
+node scripts/eval.mjs
 MEAS_PASS=$(grep -c "^PASS " "$MEAS_LOG" || true)
 MEAS_FAIL=$(grep -c "^FAIL " "$MEAS_LOG" || true)
 if [ "$MEAS_FAIL" != "0" ]; then

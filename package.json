@@ -23,7 +23,8 @@
     "test": "node --test test/*.test.mjs",
     "verify": "bash proof/gate.sh",
     "cli": "node bin/s0-voice.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "eval": "node scripts/eval.mjs"
   },
   "license": "MIT",
   "bin": {

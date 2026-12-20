@@ -51,7 +51,7 @@ Use S0 by default. Escalate to S2 only when the job is genuinely a System 2 job.
 Import the pure domain, or drop the self-contained bundle (`globalThis.S0Voice`) with the cartridge inlined — no network at runtime.
 
 ```js
-import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
 
 const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + real parse
 const weights = parseBlob(cartridgeBytes);

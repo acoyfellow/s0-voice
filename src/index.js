@@ -3,6 +3,7 @@ import { MCP_TOOLS, handleMcpCall, cartridgeBytes, META } from "./mcp.js";
 import { planVoice, verifyCartridge, listCartridges } from "./domain/index.js";
 import { STATUS } from "./status.js";
 import { LANDING_HTML, MARK_SVG } from "./generated/landing.js";
+import { EVAL_REPORT } from "./generated/eval.js";
 import { CARTRIDGE_ID, MODEL_BYTES, MODEL_SHA256 } from "./generated/cartridge.js";
 
 const LLMS_TXT = `# s0-voice — System 0 Voice
@@ -53,7 +54,7 @@ POST /mcp             JSON-RPC 2.0: initialize, tools/list, tools/call
 - s0_voice_synth_stats   run real synthesis and return measured first-chunk latency, samples, duration, peak
 
 ## Library
-import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "s0-voice";
+import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
 
 ## CLI
 node bin/s0-voice.mjs "Build passed." --out build.wav
@@ -92,6 +93,9 @@ export default {
     }
     if (p === "/status.json") {
       return jsonRes(STATUS, 200, { "cache-control": "public, max-age=60" });
+    }
+    if (p === "/eval.json") {
+      return jsonRes(EVAL_REPORT, 200, { "cache-control": "public, max-age=60", ...CORS });
     }
     if (p === `/cartridges/${CARTRIDGE_ID}/meta.json` && method === "GET") {
       return jsonRes(META, 200, { "cache-control": "public, max-age=86400", "x-s0-sha256": MODEL_SHA256 });

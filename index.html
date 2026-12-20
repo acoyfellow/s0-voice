@@ -62,6 +62,14 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .pill { font: 500 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); background: var(--paper); }
   .pill.accent { color: var(--field); border-color: var(--field-border); background: var(--field-tint); }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .tbl-wrap table { margin: 0; }
+  .tbl-wrap th, .tbl-wrap td { padding: 10px 12px; }
+  .tbl-wrap tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; font: 500 10.5px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--dim); }
+  .badge.meas { color: var(--good); border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); }
+  .badge.pub { color: var(--dim); }
+  .limits { margin: 12px 0 0; padding: 14px 16px 14px 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--dim); font-size: 13.5px; display: grid; gap: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { font: 500 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -119,6 +127,7 @@
 </svg><span>s0-voice</span></a>
     <div class="links">
       <a href="/llms.txt">llms.txt</a>
+      <a href="/eval.json">eval.json</a>
       <a href="/status.json">status.json</a>
       <a href="https://github.com/acoyfellow/s0-voice">github</a>
       <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">spore</a>
@@ -207,7 +216,7 @@
       <thead><tr><th>dimension</th><th>S0 · s0-voice</th><th>S2 · cloud neural TTS</th></tr></thead>
       <tbody>
         <tr><td>footprint</td><td class="s0">53 KB cartridge + 2,290-word G2P, inlined</td><td class="s2">remote model, network stack, credentials</td></tr>
-        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">7.54 ms</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
+        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">10.59 ms</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
         <tr><td>cost</td><td class="s0 good">$0 · no API key</td><td class="s2 warn">metered per character, GPU-backed</td></tr>
         <tr><td>network</td><td class="s0 good">none &mdash; works offline / airgapped</td><td class="s2 bad">required</td></tr>
         <tr><td>hardware</td><td class="s0 good">browser, Worker isolate, laptop CLI, constrained ARM64 (30 KB arena)</td><td class="s2">remote GPU</td></tr>
@@ -224,7 +233,7 @@
         <span class="tag">1 · browser / offline PWA</span>
         <h3>src/domain/index.js or s0-voice.iife.js</h3>
         <pre data-lang="js"><code><span class="tok-cm">// self-contained: 53 KB cartridge + bundle, no network</span>
-<span class="tok-kw">import</span> { textToIds, streamIds, parseBlob } <span class="tok-kw">from</span> <span class="tok-str">"s0-voice"</span>;
+<span class="tok-kw">import</span> { textToIds, streamIds, parseBlob } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
 <span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(<span class="tok-str">"Build passed."</span>, phonemeConfig);
 <span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(<span class="tok-fn">parseBlob</span>(bytes), ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) {
   <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32, first 4 frames = 768 samples</span>
@@ -277,13 +286,195 @@
     <h2>Composable library</h2>
     <p class="sub">Pure <code>src/domain/</code> &mdash; zero <code>node:</code> imports, zero I/O, zero network. The same modules run in a browser, a Worker isolate, and the Node CLI.</p>
     <pre data-lang="js"><code><span class="tok-cm">// pure src/domain/ — zero node: imports</span>
-<span class="tok-kw">import</span> { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } <span class="tok-kw">from</span> <span class="tok-str">"s0-voice"</span>;
+<span class="tok-kw">import</span> { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
 
 <span class="tok-kw">const</span> ok = <span class="tok-kw">await</span> <span class="tok-fn">verifyCartridge</span>({ <span class="tok-key">id</span>: <span class="tok-str">"en-hfc-26k"</span>, <span class="tok-key">bytes</span>: cartridgeBytes }); <span class="tok-cm">// SHA-256 + parse</span>
 <span class="tok-kw">const</span> weights = <span class="tok-fn">parseBlob</span>(cartridgeBytes);
 <span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(text, phonemeConfig);                     <span class="tok-cm">// offline G2P -&gt; unpadded BOS..EOS</span>
 <span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(weights, ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32</span>
 <span class="tok-kw">const</span> plan = <span class="tok-fn">planVoice</span>({ text, <span class="tok-key">language</span>: <span class="tok-str">"en"</span> });                        <span class="tok-cm">// S0 / S1 / S2</span></code></pre>
+  </section>
+
+  <section id="audit">
+    <h2>Research audit: competition, benchmark &amp; eval</h2>
+    <p class="sub">Every <code>s0-voice</code> number below is measured by <code>node scripts/eval.mjs</code> and served live at <a href="/eval.json">/eval.json</a>. Competitor rows cite published specs and are labeled <code>published</code>; never mixed with local hardware receipts.</p>
+
+    <h3>1 · Competitive landscape (53 KB S0 vs local neural vs cloud S2)</h3>
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr><th>Engine</th><th>Artifact size</th><th>First-chunk / startup</th><th>Cost / 1M chars</th><th>Honest trade-off</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+      <td class="s0"><strong>s0-voice (en-hfc-26k)</strong><br><span class="badge meas">measured</span> <span class="badge">S0 (this repo)</span></td>
+      <td class="s0">53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)<br><small style="color:var(--faint)">1x</small></td>
+      <td class="s0">6.52 ms Node · &lt;25 ms browser</td>
+      <td class="s0">$0</td>
+      <td class="s0">Single English voice; compact formant-neural timbre — not for audiobooks or expressive narration</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>Web Speech API</strong><br><span class="badge pub">published</span> <span class="badge">Browser OS</span></td>
+      <td class="s2">0 B download (OS voices)<br><small style="color:var(--faint)">0x</small></td>
+      <td class="s2">50–250 ms (varies by OS)</td>
+      <td class="s2">$0</td>
+      <td class="s2">Non-deterministic across OS/browsers, cannot export PCM/WAV, no SHA-256 verification</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>eSpeak-NG (WASM / C)</strong><br><span class="badge pub">published</span> <span class="badge">S0 formant</span></td>
+      <td class="s2">~1.5–3 MB WASM + data<br><small style="color:var(--faint)">~30–55x</small></td>
+      <td class="s2">&lt;20 ms</td>
+      <td class="s2">$0</td>
+      <td class="s2">Robotic formant output; GPLv3 copyleft license; requires WASM or native binary</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>KittenTTS (ONNX)</strong><br><span class="badge pub">published</span> <span class="badge">S1 edge neural</span></td>
+      <td class="s2">~24 MB first-run download<br><small style="color:var(--faint)">~450x</small></td>
+      <td class="s2">100–400 ms after download</td>
+      <td class="s2">$0</td>
+      <td class="s2">24 MB cold download + ONNX Runtime overhead; not viable in Worker isolates or tiny MCUs</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>Piper (VITS ONNX)</strong><br><span class="badge pub">published</span> <span class="badge">S1 edge neural</span></td>
+      <td class="s2">~16–63 MB per voice + ONNX Runtime<br><small style="color:var(--faint)">~300–1,200x</small></td>
+      <td class="s2">80–300 ms</td>
+      <td class="s2">$0</td>
+      <td class="s2">Large voice downloads, &gt;100 MB RAM footprint, requires native ONNX + espeak-ng</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>Kokoro-82M (ONNX WebGPU)</strong><br><span class="badge pub">published</span> <span class="badge">S1/S2 local neural</span></td>
+      <td class="s2">~86–92 MB (q8) · ~330 MB (fp32)<br><small style="color:var(--faint)">~1,600–6,200x</small></td>
+      <td class="s2">Multi-second cold shader/model load; fast once warm on GPU</td>
+      <td class="s2">$0</td>
+      <td class="s2">Huge download &amp; RAM footprint; cold WebGPU warmup stalls first utterance</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>Supertonic TTS 2</strong><br><span class="badge pub">published</span> <span class="badge">S1/S2 local neural</span></td>
+      <td class="s2">~263 MB first-use download<br><small style="color:var(--faint)">~4,900x</small></td>
+      <td class="s2">Seconds cold download + init</td>
+      <td class="s2">$0</td>
+      <td class="s2">263 MB download rules out instant edge/PWA reflex speech</td>
+    </tr>
+<tr>
+      <td class="s2"><strong>Cloud Neural S2 (OpenAI tts-1 / Deepgram Aura-2 / ElevenLabs Flash v2.5)</strong><br><span class="badge pub">published</span> <span class="badge">S2 cloud neural</span></td>
+      <td class="s2">0 B client model (API call)<br><small style="color:var(--faint)">N/A (cloud)</small></td>
+      <td class="s2">150–800 ms network + queue</td>
+      <td class="s2">$15 (OpenAI) · $30 (Aura-2) · $40+ (ElevenLabs Flash v2.5)</td>
+      <td class="s2">Network latency, API keys, recurring per-character cost, fails offline/airgapped</td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2 · Reproducible benchmark (warm Node v22.23.4 + physical ARM64 receipt)</h3>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><div class="k">First chunk p50 / p95</div><div class="v">6.52 / 8.18 ms</div></div>
+      <div class="kpi"><div class="k">Cold parseBlob()</div><div class="v">4.26 ms</div></div>
+      <div class="kpi"><div class="k">1M reflex calls (S0)</div><div class="v good">0</div></div>
+      <div class="kpi"><div class="k">1M calls on S2 cloud</div><div class="v">480&ndash;1280</div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr><th>Utterance tier</th><th>Audio</th><th>First chunk (4 frames)</th><th>Full synth p50</th><th>RTF</th><th>Speed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+      <td class="s0"><code>reflex</code> (2w / 13 ch)</td>
+      <td class="s0">1.22 s</td>
+      <td class="s0">3.48 ms</td>
+      <td class="s0">14.74 ms</td>
+      <td class="s0">0.0121</td>
+      <td class="s0"><strong>82.5&times; RT</strong></td>
+    </tr>
+<tr>
+      <td class="s0"><code>alert</code> (5w / 32 ch)</td>
+      <td class="s0">2.28 s</td>
+      <td class="s0">6.50 ms</td>
+      <td class="s0">34.11 ms</td>
+      <td class="s0">0.0149</td>
+      <td class="s0"><strong>66.9&times; RT</strong></td>
+    </tr>
+<tr>
+      <td class="s0"><code>action</code> (10w / 58 ch)</td>
+      <td class="s0">3.32 s</td>
+      <td class="s0">9.51 ms</td>
+      <td class="s0">48.79 ms</td>
+      <td class="s0">0.0147</td>
+      <td class="s0"><strong>68.0&times; RT</strong></td>
+    </tr>
+<tr>
+      <td class="s0"><code>paragraph</code> (20w / 103 ch)</td>
+      <td class="s0">6.10 s</td>
+      <td class="s0">16.81 ms</td>
+      <td class="s0">92.22 ms</td>
+      <td class="s0">0.0151</td>
+      <td class="s0"><strong>66.2&times; RT</strong></td>
+    </tr>
+          <tr>
+      <td class="s0"><code>arm64-c</code> (1.5 GHz Cortex-A35, 30 KB arena)</td>
+      <td class="s0">1.92 s</td>
+      <td class="s0">static C ELF (88.9 KB)</td>
+      <td class="s0">151.0 ms</td>
+      <td class="s0">0.0786</td>
+      <td class="s0"><strong>12.7&times; RT</strong></td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3 · Eval scorecard (24 utterances · 12 routing checks · tamper fail-closed)</h3>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><div class="k">Lexicon hit rate</div><div class="v">71.3%</div></div>
+      <div class="kpi"><div class="k">Acoustic &amp; signal</div><div class="v good">24/24</div></div>
+      <div class="kpi"><div class="k">Stream vs batch</div><div class="v good">1.49e-8</div></div>
+      <div class="kpi"><div class="k">S0/S1/S2 routing</div><div class="v good">12/12</div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr><th>Eval bucket</th><th>Utterances</th><th>Lexicon hits</th><th>Rule fallbacks</th><th>Signal + determinism</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+      <td class="s0"><code>agent_reflex</code></td>
+      <td class="s0">6</td>
+      <td class="s0">14/17 (82.4%)</td>
+      <td class="s0">3</td>
+      <td class="s0"><span class="good">6/6 PASS</span></td>
+    </tr>
+<tr>
+      <td class="s0"><code>alerts_numbers</code></td>
+      <td class="s0">6</td>
+      <td class="s0">14/20 (70%)</td>
+      <td class="s0">6</td>
+      <td class="s0"><span class="good">6/6 PASS</span></td>
+    </tr>
+<tr>
+      <td class="s0"><code>dev_jargon</code></td>
+      <td class="s0">6</td>
+      <td class="s0">9/21 (42.9%)</td>
+      <td class="s0">12</td>
+      <td class="s0"><span class="good">6/6 PASS</span></td>
+    </tr>
+<tr>
+      <td class="s0"><code>general_english</code></td>
+      <td class="s0">6</td>
+      <td class="s0">25/29 (86.2%)</td>
+      <td class="s0">4</td>
+      <td class="s0"><span class="good">6/6 PASS</span></td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Honest limits: when to escalate to S2</h3>
+    <ul class="limits">
+      <li>Single English voice (en-hfc-26k): non-English text must escalate to S2.</li>
+<li>Compact formant-neural timbre: clearly intelligible for short reflex alerts, not competitive with Kokoro-82M or cloud neural S2 for audiobooks or emotional storytelling.</li>
+<li>2,290-word offline lexicon: common English hits the dictionary directly, while rare proper nouns and CLI acronyms fall back to heuristic spelling rules (measured transparently in lexiconHitRatePct).</li>
+<li>No subjective MOS human listening study yet — acoustic checks measure objective signal integrity (RMS, peak, DC offset, stream exactness, determinism), not human preference ratings.</li>
+    </ul>
   </section>
 
   <section>
@@ -297,7 +488,7 @@
 
   <footer>
     <span>s0-voice · open source MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
-    <span><a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
+    <span><a href="/eval.json">eval.json</a> · <a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
   </footer>
 </div>
 
