@@ -123,7 +123,28 @@ Cold first-chunk on a fresh isolate includes JIT warmup — reported honestly by
 ## Library surface
 
 Domain exports (`src/domain/index.js`, zero `node:` imports, zero I/O):
-`parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `textToIds`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `englishToIpa`, `wordToIpa`, `LEXICON_SIZE`, `TIERS`.
+`parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `textToIds`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `englishToIpa`, `wordToIpa`, `LEXICON_SIZE`, `TIERS`, `createAckBank`, `DEFAULT_ACKS`, `DEFAULT_ACK_KEYS`, `createAudioPacketQueue`, `DEFAULT_FADE_SAMPLES`.
+
+### Ack bank (mask S2 latency)
+
+Pre-synthesize five short reflex acks at boot through the same S0 pipeline, then answer the user in a Map lookup while a slow cloud reply is still in flight:
+
+```js
+const bank = createAckBank((text) => synthesizeIds(weights, textToIds(text, cfg).ids)); // 5 synth calls at boot
+bank.getAck("got_it"); // Float32Array PCM @ 24 kHz — 0 synth calls, < 1 ms (proven in node --test)
+```
+
+Keys: `got_it`, `checking`, `one_second`, `on_it`, `done`.
+
+### Barge-in (click-free interrupt)
+
+`createAudioPacketQueue({ maxPackets = 16, sampleRate = 24000 })` (16 for Mac/browser, 2 for low latency) queues `Float32Array` PCM packets, tracks played samples, and on user barge-in:
+
+```js
+q.interrupt(360); // 360 samples = 15 ms @ 24 kHz
+```
+
+drops every unplayed queued packet immediately (`queuedCount === 0`, `droppedPackets > 0`) and applies a linear 1.0 -> 0.0 gain ramp to the active packet's tail (last sample exactly 0.0) so there is no click or pop. The caller's buffer is never mutated.
 
 ### Multi-voice registry
 

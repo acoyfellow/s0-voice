@@ -66,13 +66,23 @@ if [ "$TEST_FAIL" != "0" ] || [ "$TEST_PASS" = "0" ]; then
   exit 1
 fi
 
-TOTAL=$((MEAS_PASS + TEST_PASS + 2))
+# the two voice-systems patterns must be exercised by the test runner (zero extra cost, same run)
+for T in "ack-bank: createAckBank pre-caches all 5 acks" "barge-in: interrupt(360) drops all queued packets"; do
+  if ! grep -qF -- "${T}" "$TEST_LOG"; then
+    echo "FAIL: missing voice-systems test: ${T}"
+    exit 1
+  fi
+done
+echo "PASS  ack-bank cache hit (0 synth calls) + barge-in interrupt(360) proven in node --test"
+
+TOTAL=$((MEAS_PASS + TEST_PASS + 3))
 echo
 echo "=== gate summary ==="
 echo "domain purity ............ PASS (1 check)"
 echo "zero npm / npx ........... PASS (1 check)"
 echo "measurement checks ....... PASS ($MEAS_PASS/$MEAS_PASS)"
 echo "node --test .............. PASS ($TEST_PASS/$TEST_PASS)"
+echo "voice-systems ............ PASS (ack-bank + barge-in)"
 echo "total .................... $TOTAL/$TOTAL checks passed"
 node -e 'const r=JSON.parse(require("fs").readFileSync("proof/last-gate.json","utf8")); console.log(`offline g2p .............. ${r.g2p.lexiconWords} words · "${r.g2p.sentence}"`); console.log(`first-chunk latency ...... ${r.firstChunk.msMedianWarm} ms (median of 7, warm, 4-frame first chunk = ${r.firstChunk.samples} samples)`); console.log(`synthesis ................ ${r.synthesis.samples} samples = ${r.synthesis.durationSec} s @ ${r.synthesis.sampleRate} Hz, peak ${r.synthesis.peak}, padFree=${r.synthesis.padFree}`); console.log(`cartridge ................ ${r.cartridge.modelBytes} B sha256 ${r.cartridge.modelSha256}`); console.log(`cost ..................... $${r.costUsd} · gpu=${r.gpu}`);'
 echo "PASS: all $TOTAL checks passed"

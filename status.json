@@ -11,7 +11,9 @@
     "Worker surface verified by node --test against worker.fetch: GET /, /llms.txt, /status.json, /favicon.svg, /cartridges/en-hfc-26k/tiny_f16.bin, POST /api/plan, POST /api/verify, POST /mcp (initialize, tools/list, tools/call).",
     "Constrained Linux ARM64 C runtime (targets/arm64-linux/, dependency-free snt_tiny.c): on a 1.5 GHz quad-core with a 30,240 B RAM arena, 1.92 s of speech synthesized in 151 ms = 12.7x real time (receipt: targets/arm64-linux/receipts/arm64-silent-e2e.json).",
     "Live Spore app https://spore.customer0.dev/apps/acoyfellow/s0-voice/ served the self-contained demo; headless Chromium (Cloudflare Browser Run) rendered it and the page reported '53,254 B cartridge parsed' — the inline S0Voice bundle and base64 cartridge executed in a real browser, silent until Speak is pressed.",
-    "S0 marginal cost is $0: no GPU, no network, no metered API call. planVoice() returns costUsd 0 for S0 and S1."
+    "S0 marginal cost is $0: no GPU, no network, no metered API call. planVoice() returns costUsd 0 for S0 and S1.",
+    "Ack bank (src/domain/ack-bank.mjs): createAckBank(synthFn) pre-synthesizes the 5 default reflex acks (got_it, checking, one_second, on_it, done) through the real s0-voice pipeline at boot; getAck() is a Map lookup with 0 synth calls, measured < 1 ms in node --test. Masks S2 cloud latency with an instant S0 acknowledgment.",
+    "Barge-in (src/domain/barge-in.mjs): createAudioPacketQueue({ maxPackets, sampleRate }) tracks played samples, drops unplayed queued packets immediately on interrupt(360), and fades the active packet linearly 1.0 -> 0.0 over 360 samples (15 ms @ 24 kHz) so the tail sample is exactly 0.0 — zero click/pop. Asserted in node --test."
   ],
   "notProven": [
     "The Worker is not deployed by this repo: https://s0-voice.customer0.dev does not resolve until you deploy it to your own Cloudflare account (wrangler deploy with your account_id + routes in wrangler.jsonc). The demo IS live on Spore at https://spore.customer0.dev/apps/acoyfellow/s0-voice/.",
@@ -21,7 +23,9 @@
     "S2 cloud neural TTS is a routing contract only — no provider is wired, called, or billed in this repo. The S2 cost figure is a list-price estimate, not an invoice.",
     "S1 cached-clip tier is a contract and a plan flag; this Worker does not populate or read an edge cache.",
     "English text -> IPA is a 2,290-word lexicon plus spelling rules, not espeak. Words outside the lexicon fall back to the rule engine and can sound wrong; non-English text is routed to S2 by planVoice().",
-    "The in-browser demo was exercised in headless Chromium (render + cartridge parse verified), but the audio path (AudioContext streaming of streamIds chunks) was not listened to or asserted by an automated browser test."
+    "The in-browser demo was exercised in headless Chromium (render + cartridge parse verified), but the audio path (AudioContext streaming of streamIds chunks) was not listened to or asserted by an automated browser test.",
+    "Ack-bank hit latency and barge-in fade are asserted in Node (host timing), not on a phone or Mac audio device; the 15 ms fade is an arithmetic ramp over the packet tail, not a listening test on real speakers.",
+    "s0_voice_ack_bank is exposed as status.json metadata (ackBank block); it is not an MCP tool — the /mcp tools/list surface stays at the four existing tools."
   ],
   "cartridges": [
     {
@@ -57,6 +61,28 @@
       "costUsdPer1kChars": 15,
       "firstChunkTargetMs": 400
     }
+  },
+  "ackBank": {
+    "tool": "s0_voice_ack_bank",
+    "module": "src/domain/ack-bank.mjs",
+    "defaultAcks": [
+      "got_it",
+      "checking",
+      "one_second",
+      "on_it",
+      "done"
+    ],
+    "preSynthesizedAtBoot": true,
+    "synthCallsOnCacheHit": 0,
+    "lookupTargetMs": 0.1,
+    "sampleRate": 24000
+  },
+  "bargeIn": {
+    "module": "src/domain/barge-in.mjs",
+    "defaultFadeSamples": 360,
+    "defaultFadeMs": 15,
+    "maxPacketsDefault": 16,
+    "maxPacketsLowLatency": 2
   },
   "surfaces": {
     "github": "https://github.com/acoyfellow/s0-voice",

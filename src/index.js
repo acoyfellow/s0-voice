@@ -30,7 +30,9 @@ Spore: https://spore.customer0.dev/apps/acoyfellow/s0-voice/
 - Constrained ARM64 C: targets/arm64-linux/ (snt_tiny.c, snt_tiny.h, snt_tiny_cli.c; 30,240 B arena; 12.7x real time on a 1.5 GHz quad-core)
 
 ## What it is
-- Pure src/domain/ (zero node: imports): parseBlob, synthesizeIds, streamIds, textToIds, verifyCartridge, planVoice, idsFromIpa, englishToIpa.
+- Pure src/domain/ (zero node: imports): parseBlob, synthesizeIds, streamIds, textToIds, verifyCartridge, planVoice, idsFromIpa, englishToIpa, createAckBank, createAudioPacketQueue.
+- Ack bank (src/domain/ack-bank.mjs): createAckBank(synthFn) pre-synthesizes 5 reflex acks at boot (got_it, checking, one_second, on_it, done); getAck(key) is a cached Map lookup, 0 synth calls, < 1 ms — instant S0 ack that masks S2 cloud latency.
+- Barge-in (src/domain/barge-in.mjs): createAudioPacketQueue({ maxPackets, sampleRate }) tracks played samples; interrupt(360) drops every unplayed queued packet and fades the active packet linearly 1.0 -> 0.0 over 360 samples (15 ms @ 24 kHz), zero click.
 - Offline G2P: 2,290-word CMUdict lexicon + spelling rules (numbers, letter names, suffix stress) -> espeak en-us IPA. No espeak, no WASM, no network.
 - Multi-voice cartridge registry with SHA-256 integrity verification. Bundled: en-hfc-26k (53,254 B, 26,515 stored numbers, 24 kHz mono Float32).
 - Phoneme ids are unpadded BOS..EOS: no Piper interleaved PAD (0) tokens; diphthongs (aɪ aʊ ɔɪ eɪ oʊ) map to single tokens.

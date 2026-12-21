@@ -64,3 +64,16 @@ export {
   planVoice,
   offlineTiers
 } from "./routing.js";
+
+// --- pre-synthesized ack bank: 5 reflex acks cached at boot, getAck() in < 0.1 ms ---------------
+export {
+  DEFAULT_ACKS,
+  DEFAULT_ACK_KEYS,
+  createAckBank
+} from "./ack-bank.mjs";
+
+// --- barge-in: Float32Array packet queue with click-free linear fade on interrupt ----------------
+export {
+  DEFAULT_FADE_SAMPLES,
+  createAudioPacketQueue
+} from "./barge-in.mjs";
