@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0a">
-<title>s0-voice · System 0 Voice · 53 KB zero-GPU edge TTS</title>
-<meta name="description" content="Stop paying cloud TTS latency and GPU bills for short reflex speech. s0-voice is a 53 KB zero-GPU TTS cartridge that speaks offline in under 25 ms for $0 — browser, CLI, Worker, MCP, or constrained ARM64.">
+<title>s0-voice · 53 KB zero-GPU edge TTS</title>
+<meta name="description" content="Fifty-three kilobytes. Six milliseconds. Zero dollars. Offline English TTS for browsers, CLIs, Cloudflare Workers, and constrained ARM64.">
 <link rel="canonical" href="https://s0-voice.customer0.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -18,16 +18,13 @@
   }
   :root {
     --bg: #0a0a0a;
-    --paper: #111111;
-    --raise: #161616;
-    --ink: #fafafa;
-    --dim: #a0a0a0;
-    --faint: #666666;
-    --line: #262626;
-    --line-strong: #3a3a3a;
+    --surface: #111111;
+    --ink: #f4f4f2;
+    --dim: #9a9a95;
+    --faint: #5e5e5a;
+    --line: #222220;
+    --line-strong: #363633;
     --field: #38bdf8;
-    --field-tint: rgba(56, 189, 248, 0.10);
-    --field-border: rgba(56, 189, 248, 0.30);
     --good: #4ade80;
     --bad: #f87171;
     --warn: #fbbf24;
@@ -35,82 +32,147 @@
     --mono: "Paper Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-  a { color: var(--field); }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 88px; }
-  nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid var(--line); font-size: 13px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; font-size: 15px; font-family: var(--mono); }
-  .brand svg { width: 24px; height: 24px; display: block; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  a:hover { color: var(--field); text-decoration-color: var(--field); }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 22px 96px; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 18px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
+  .brand svg { width: 18px; height: 18px; display: block; }
   .links { display: flex; gap: 18px; flex-wrap: wrap; }
-  .links a { color: var(--dim); text-decoration: none; font-family: var(--mono); font-size: 12.5px; }
+  .links a { color: var(--dim); text-decoration: none; }
   .links a:hover { color: var(--field); }
-  .eyebrow { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--field); margin-bottom: 14px; }
-  h1 { font-size: clamp(34px, 5.8vw, 54px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 16px; max-width: 22ch; }
-  h2 { font-size: 19px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 6px; }
-  h3 { font-size: 14px; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 8px; font-family: var(--mono); }
-  .sub { color: var(--dim); font-size: 14px; margin: 0 0 16px; max-width: 70ch; }
-  .lead { font-size: 17px; line-height: 1.55; color: var(--dim); max-width: 64ch; margin: 0 0 24px; }
+
+  header.hero { padding: 56px 0 40px; }
+  .kicker { font: 500 11.5px/1 var(--mono); color: var(--dim); letter-spacing: 0.04em; margin-bottom: 18px; }
+  h1 {
+    font-size: clamp(32px, 5.2vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin: 0 0 18px;
+    max-width: 19ch;
+  }
+  .lead { font-size: 16.5px; line-height: 1.6; color: var(--dim); max-width: 60ch; margin: 0; }
   .lead strong { color: var(--ink); font-weight: 500; }
-  section { padding: 34px 0; border-top: 1px solid var(--line); }
-  button, select, input[type="text"] { font: 500 13px/1 var(--sans); padding: 10px 13px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
-  button { cursor: pointer; }
-  button:hover { border-color: var(--field); }
+
+  section { padding: 48px 0 0; margin-top: 48px; border-top: 1px solid var(--line); }
+  h2 { font-size: 18px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 8px; }
+  h3 { font: 500 12px/1.3 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin: 28px 0 12px; }
+  .sub { color: var(--dim); font-size: 14px; margin: 0 0 22px; max-width: 64ch; }
+
+  /* Live instrument — single clean block, no nested cards */
+  .instrument {
+    margin-top: 32px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 14px;
+  }
+  .inst-status {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+    font: 12px/1.4 var(--mono); color: var(--faint);
+  }
+  .inst-status span { color: var(--dim); }
+  input[type="text"], select, button {
+    font: 500 13px/1.2 var(--mono);
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  input[type="text"] { width: 100%; font-family: var(--sans); font-size: 15px; padding: 12px 14px; background: var(--bg); }
+  input[type="text"]:focus, select:focus { outline: none; border-color: var(--field); }
+  button { cursor: pointer; background: transparent; }
+  button:hover { border-color: var(--field); color: var(--field); }
   button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   button.primary:hover { background: var(--field); border-color: var(--field); color: #0a0a0a; }
-  button:disabled { opacity: 0.5; cursor: default; }
-  input[type="text"] { width: 100%; font-size: 14px; padding: 12px 13px; }
+  button:disabled { opacity: 0.45; cursor: default; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .pill { font: 500 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); background: var(--paper); }
-  .pill.accent { color: var(--field); border-color: var(--field-border); background: var(--field-tint); }
-  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
-  .tbl-wrap table { margin: 0; }
-  .tbl-wrap th, .tbl-wrap td { padding: 10px 12px; }
-  .tbl-wrap tr:last-child td { border-bottom: none; }
-  .badge { display: inline-block; font: 500 10.5px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--dim); }
-  .badge.meas { color: var(--good); border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); }
-  .badge.pub { color: var(--dim); }
-  .limits { margin: 12px 0 0; padding: 14px 16px 14px 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--dim); font-size: 13.5px; display: grid; gap: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { font: 500 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
-  td.s0 { color: var(--ink); }
-  td.s2 { color: var(--dim); }
-  pre, code { font-family: var(--mono); font-size: 12.5px; }
-  pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); overflow: auto; white-space: pre-wrap; }
-  code { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  .metrics-line {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font: 12px/1.4 var(--mono); color: var(--dim);
+  }
+  .metrics-line b { color: var(--ink); font-weight: 500; margin-left: 6px; }
+
+  canvas { width: 100%; height: 64px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; display: block; }
+  .plan { font: 12px/1.6 var(--mono); color: var(--dim); white-space: pre-wrap; margin: 0; }
+
+  /* Three-column editorial case — no boxes */
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .cols3 h4 { font: 500 14px/1.3 var(--sans); color: var(--ink); margin: 0 0 6px; }
+  .cols3 p { font-size: 13.5px; color: var(--dim); margin: 0; }
+  .cols3 .num { font: 500 11.5px/1 var(--mono); color: var(--faint); margin-bottom: 8px; }
+
+  /* Two-column code examples — clean, unboxed */
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0 0 8px; }
+  .ex p { font-size: 13px; color: var(--dim); margin: 8px 0 0; }
+
+  pre, code { font-family: var(--mono); font-size: 12px; }
+  pre {
+    margin: 0; padding: 14px 16px; border-radius: 4px;
+    background: var(--surface); border: 1px solid var(--line);
+    overflow-x: auto; white-space: pre; line-height: 1.55;
+  }
+  code { color: var(--ink); }
   pre code { background: none; border: none; padding: 0; }
   .tok-cm { color: var(--faint); font-style: italic; }
   .tok-kw { color: #c084fc; }
   .tok-str { color: var(--good); }
   .tok-num { color: var(--warn); }
   .tok-fn { color: var(--field); }
-  .tok-flag { color: #fbbf24; }
+  .tok-flag { color: var(--warn); }
   .tok-cmd { color: var(--field); }
   .tok-key { color: #7dd3fc; }
   .tok-op { color: var(--dim); }
+
+  /* Typographic tables */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font: 500 11px/1.2 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.05em; }
+  td.s0 { color: var(--ink); }
+  td.s2 { color: var(--dim); }
   .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
-  footer { padding-top: 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  .hero { padding: 54px 0 38px; }
-  .bench { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; margin: 12px 0 46px; }
-  .bench-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-  .bench-body { padding: 18px; background: var(--bg); display: grid; gap: 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr !important; } }
-  .kpi { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
-  .kpi .k { font: 11px/1 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
-  .kpi .v { font: 600 17px/1.2 var(--mono); margin-top: 5px; }
-  canvas { width: 100%; height: 96px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); display: block; }
-  .plan { font: 12.5px/1.6 var(--mono); color: var(--dim); white-space: pre-wrap; }
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-  .cta a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font: 500 13px/1 var(--sans); }
-  .cta a:hover { border-color: var(--field); color: var(--field); }
-  .cta a svg { width: 16px; height: 16px; display: block; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 16px; display: grid; gap: 10px; align-content: start; }
-  .card p { margin: 0; color: var(--dim); font-size: 13.5px; }
-  .card .tag { font: 500 11px/1 var(--mono); color: var(--field); text-transform: uppercase; letter-spacing: 0.06em; }
-  .bench-note { font: 12.5px/1.6 var(--mono); color: var(--dim); }
-  .bench-note b { color: var(--ink); font-weight: 600; }
+  .tag-m { font: 500 10.5px/1 var(--mono); color: var(--good); }
+  .tag-p { font: 500 10.5px/1 var(--mono); color: var(--faint); }
+
+  ul.limits { margin: 8px 0 0; padding-left: 18px; color: var(--dim); font-size: 13.5px; display: grid; gap: 6px; }
+
+  .cta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; font: 500 13px/1 var(--mono); }
+  .cta a { display: inline-flex; align-items: center; gap: 7px; }
+  .cta svg { width: 15px; height: 15px; display: block; }
+
+  footer {
+    margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
+    font: 12px/1.5 var(--mono); color: var(--faint);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  footer a { color: var(--dim); text-decoration: none; }
+  footer a:hover { color: var(--field); }
+
+  @media (max-width: 720px) {
+    .cols3, .cols2 { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -126,239 +188,132 @@
   <rect x="47" y="27" width="4" height="10" rx="2" fill="#38bdf8"/>
 </svg><span>s0-voice</span></a>
     <div class="links">
-      <a href="/llms.txt">llms.txt</a>
+      <a href="#audit">audit</a>
       <a href="/eval.json">eval.json</a>
       <a href="/status.json">status.json</a>
+      <a href="/llms.txt">llms.txt</a>
       <a href="https://github.com/acoyfellow/s0-voice">github</a>
       <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">spore</a>
     </div>
   </nav>
 
   <header class="hero">
-    <div class="eyebrow">System 0 Voice · zero-GPU edge TTS · 53 KB cartridge</div>
-    <h1>Stop paying 400 ms and a GPU bill to say &ldquo;build passed&rdquo;.</h1>
+    <div class="kicker">System 0 Voice · 53,254 B cartridge · SHA-256 verified · $0</div>
+    <h1>Fifty-three kilobytes. Six milliseconds. Zero dollars.</h1>
     <p class="lead">
-      <strong>s0-voice</strong> is a composable TTS library, CLI, and Cloudflare Worker built on Ampixa Labs' <strong>53 KB sanoTTS cartridge</strong> (<code>en-hfc-26k</code>) plus a 2,290-word offline English G2P. It synthesizes in the browser, in your terminal, on the device, or inside a Worker isolate &mdash; <strong>no GPU, no network, no API key, $0</strong> &mdash; and routes to cloud neural TTS only when S0 genuinely cannot serve the request.
+      Cloud TTS charges 400 ms and a GPU bill to say &ldquo;Build passed.&rdquo; <strong>s0-voice</strong> turns short English reflex speech into a local function call &mdash; offline in the browser, terminal, Cloudflare Worker, or a 30 KB ARM64 C arena &mdash; and escalates to cloud neural TTS only when you actually need it.
     </p>
-    <div class="row">
-      <span class="pill accent">53,254 B cartridge</span>
-      <span class="pill">SHA-256 verified</span>
-      <span class="pill">&lt; 25 ms warm first chunk</span>
-      <span class="pill">$0 synthesis</span>
-      <span class="pill">works offline</span>
-      <span class="pill">MCP /mcp</span>
-    </div>
-  </header>
 
-  <div class="bench">
-    <div class="bench-bar">
-      <div class="row">
-        <span class="pill accent" id="loadBadge">loading cartridge…</span>
-        <span class="pill" id="lexBadge">offline G2P</span>
+    <div class="instrument">
+      <div class="inst-status">
+        <div><span id="loadBadge">loading…</span> &middot; <span id="lexBadge">offline G2P</span> &middot; silent until you click Speak</div>
+        <div id="metaBadge">en-hfc-26k</div>
       </div>
-      <span class="pill" id="metaBadge">silent by default</span>
-    </div>
-    <div class="bench-body">
-      <input type="text" id="textInput" value="Build passed. Approval needed. Two alerts fired." aria-label="Text to speak" autocomplete="off" spellcheck="false">
+
+      <input id="textInput" type="text" value="Build passed. Approval needed. Two alerts fired." aria-label="Text to synthesize">
+
       <div class="row">
-        <button class="primary" id="speakBtn">Speak · S0 · 53 KB</button>
+        <button id="speakBtn" class="primary">Speak · S0 · 53 KB</button>
         <button id="wavBtn">Download .wav</button>
-        <button id="verifyBtn">Verify cartridge SHA-256</button>
-        <select id="routeSel" aria-label="Routing scenario">
-          <option value="s0">route: local cartridge (S0)</option>
-          <option value="s1">route: cached clip (S1)</option>
-          <option value="s2">route: neural quality (S2)</option>
+        <button id="verifyBtn">Verify SHA-256</button>
+        <select id="routeSel" aria-label="Routing mode">
+          <option value="s0">route: S0 local</option>
+          <option value="s1">route: S1 cached</option>
+          <option value="s2">route: S2 neural</option>
         </select>
         <button id="planBtn">Plan route</button>
       </div>
-      <div class="kpis">
-        <div class="kpi"><div class="k">first chunk (warm)</div><div class="v" id="kFirst">—</div></div>
-        <div class="kpi"><div class="k">full synth</div><div class="v" id="kSynth">—</div></div>
-        <div class="kpi"><div class="k">audio</div><div class="v" id="kDur">—</div></div>
-        <div class="kpi"><div class="k">cost</div><div class="v good" id="kCost">$0</div></div>
+
+      <div class="metrics-line">
+        <div>first chunk<b id="kFirst">&mdash;</b></div>
+        <div>full synth<b id="kSynth">&mdash;</b></div>
+        <div>audio<b id="kDur">24 kHz</b></div>
+        <div>cost<b id="kCost">$0</b></div>
       </div>
-      <canvas id="wave" width="900" height="96"></canvas>
-      <div class="plan" id="planOut">S0 = local cartridge · S1 = cached clip · S2 = cloud neural TTS fallback. Type any English sentence: the 2,290-word offline G2P turns it into IPA, the 53 KB cartridge turns IPA into 24 kHz PCM, and 4-frame streaming starts playback in one hop. Nothing is fetched and nothing plays until you press Speak.</div>
+
+      <canvas id="wave" width="816" height="64"></canvas>
+      <pre id="planOut" class="plan">S0 = 53 KB local cartridge · S1 = cached clip · S2 = cloud neural fallback.</pre>
     </div>
-  </div>
+  </header>
 
   <section>
-    <h2>WHY s0-voice</h2>
-    <p class="sub">Agent stacks and PWAs speak short, repetitive, reflex messages all day: <em>“Build passed”</em>, <em>“Approval needed”</em>, <em>“Two alerts fired”</em>. Cloud neural TTS charges 300&ndash;800 ms of network latency, an API key, and a GPU bill for every one of those. s0-voice makes them a local function call.</p>
-    <div class="grid2">
-      <div class="card">
-        <span class="tag">latency</span>
-        <h3>25 ms, not 400 ms</h3>
-        <p>No round trip, no cold model download, no queue. The cartridge is 53 KB &mdash; smaller than one hero image &mdash; and streams its first 4 frames in a few milliseconds.</p>
+    <h2>Why it exists</h2>
+    <p class="sub">Most agent speech is short, repetitive status readout. Paying a cloud GPU for &ldquo;Approval needed&rdquo; is like renting a freight train to mail a postcard.</p>
+    <div class="cols3">
+      <div>
+        <div class="num">01 / LATENCY</div>
+        <h4>6 ms, not 400 ms</h4>
+        <p>No network hop, no cold model download, no queue. The 53 KB cartridge streams its first 4 frames (768 samples) in single-digit milliseconds.</p>
       </div>
-      <div class="card">
-        <span class="tag">cost</span>
-        <h3>$0 marginal, no API key</h3>
-        <p>No GPU, no metered endpoint, no key to rotate. S0 synthesis is arithmetic on 26,515 stored numbers. The cloud is an explicit S2 fallback, never the default.</p>
+      <div>
+        <div class="num">02 / COST</div>
+        <h4>$0 marginal, no key</h4>
+        <p>S0 synthesis is arithmetic over 26,515 stored numbers. One million 32-character agent alerts cost $0 here versus $480&ndash;$1,280 on cloud S2 APIs.</p>
       </div>
-      <div class="card">
-        <span class="tag">offline</span>
-        <h3>Works with the network off</h3>
-        <p>Offline PWAs, airgapped lab machines, and embedded Linux boards keep talking. G2P is an embedded 2,290-word CMUdict lexicon plus spelling rules &mdash; no espeak, no WASM, no download.</p>
-      </div>
-      <div class="card">
-        <span class="tag">constrained</span>
-        <h3>Runs in 30 KB of RAM</h3>
-        <p>The same cartridge has a dependency-free C runtime for constrained Linux ARM64: a 1.5 GHz quad-core with a 30,240 B arena synthesized 1.92 s of speech in 151 ms &mdash; 12.7&times; real time.</p>
+      <div>
+        <div class="num">03 / FOOTPRINT</div>
+        <h4>Runs anywhere offline</h4>
+        <p>Pure JS in browsers and Workers (zero <code>node:</code> imports), or a 91 KB static ARM64 C binary using a 30 KB RAM arena at 12.7&times; real time.</p>
       </div>
     </div>
-  </section>
-
-  <section>
-    <h2>WHEN: S0 vs S2</h2>
-    <p class="sub">Use S0 by default. Escalate to S2 only when the job is genuinely a System 2 job.</p>
-    <table>
-      <thead><tr><th>dimension</th><th>S0 · s0-voice</th><th>S2 · cloud neural TTS</th></tr></thead>
-      <tbody>
-        <tr><td>footprint</td><td class="s0">53 KB cartridge + 2,290-word G2P, inlined</td><td class="s2">remote model, network stack, credentials</td></tr>
-        <tr><td>first chunk</td><td class="s0"><strong>&lt; 25 ms warm</strong> (measured: <span id="gateMs">10.59 ms</span>)</td><td class="s2">300&ndash;800 ms network + queue</td></tr>
-        <tr><td>cost</td><td class="s0 good">$0 · no API key</td><td class="s2 warn">metered per character, GPU-backed</td></tr>
-        <tr><td>network</td><td class="s0 good">none &mdash; works offline / airgapped</td><td class="s2 bad">required</td></tr>
-        <tr><td>hardware</td><td class="s0 good">browser, Worker isolate, laptop CLI, constrained ARM64 (30 KB arena)</td><td class="s2">remote GPU</td></tr>
-        <tr><td><strong>use it for</strong></td><td class="s0">agent status readouts · coding-agent alerts · approval prompts · offline PWAs · airgapped and embedded devices · short reflex speech</td><td class="s2">long-form narration · unsupported languages · studio expressiveness</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section>
-    <h2>HOW: four drop-ins, zero package installs</h2>
-    <p class="sub">Everything ships from GitHub or canonical Spore. No registry, no namespace, no install step.</p>
-    <div class="grid2">
-      <div class="card">
-        <span class="tag">1 · browser / offline PWA</span>
-        <h3>src/domain/index.js or s0-voice.iife.js</h3>
-        <pre data-lang="js"><code><span class="tok-cm">// self-contained: 53 KB cartridge + bundle, no network</span>
-<span class="tok-kw">import</span> { textToIds, streamIds, parseBlob } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
-<span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(<span class="tok-str">"Build passed."</span>, phonemeConfig);
-<span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(<span class="tok-fn">parseBlob</span>(bytes), ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) {
-  <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32, first 4 frames = 768 samples</span>
-}</code></pre>
-        <p>Or drop the single-file IIFE on a page: <code>globalThis.S0Voice</code>. This landing page is exactly that, with the cartridge inlined.</p>
-      </div>
-      <div class="card">
-        <span class="tag">2 · local CLI / agent hook</span>
-        <h3>bin/s0-voice.mjs</h3>
-        <pre data-lang="sh"><code><span class="tok-cm"># zero dependencies, silent by default — writes 24 kHz WAV</span>
-<span class="tok-cmd">git</span> clone <span class="tok-key">https://github.com/acoyfellow/s0-voice</span>
-<span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs <span class="tok-str">"Build passed."</span> <span class="tok-flag">--out</span> build.wav
-
-<span class="tok-cm"># or stream straight to your speaker tool</span>
-<span class="tok-cmd">echo</span> <span class="tok-str">"Approval needed."</span><span class="tok-op"> | </span><span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1
-
-<span class="tok-cm"># route planning without synthesizing</span>
-<span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs <span class="tok-flag">--plan</span> <span class="tok-str">"Approval needed."</span> <span class="tok-flag">--neural</span></code></pre>
-        <p>Hook it to any agent event: <code>onDone</code> &rarr; speak the sentence. No daemon, no service.</p>
-      </div>
-      <div class="card">
-        <span class="tag">3 · agent MCP</span>
-        <h3>https://s0-voice.customer0.dev/mcp</h3>
-        <pre data-lang="sh"><code><span class="tok-cm"># JSON-RPC 2.0: initialize · tools/list · tools/call</span>
-<span class="tok-cm"># tools:</span>
-<span class="tok-cm">#   s0_voice_list          cartridges + tiers</span>
-<span class="tok-cm">#   s0_voice_verify        size + SHA-256 + parse</span>
-<span class="tok-cm">#   s0_voice_plan          S0 / S1 / S2 route for an utterance</span>
-<span class="tok-cm">#   s0_voice_synth_stats   real synthesis: first-chunk ms, samples, peak</span>
-<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-key">https://s0-voice.customer0.dev/mcp</span><span class="tok-op"> \</span>
-  <span class="tok-flag">-H</span> <span class="tok-str">'content-type: application/json'</span><span class="tok-op"> \</span>
-  <span class="tok-flag">-d</span> <span class="tok-str">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"s0_voice_synth_stats","arguments":{"text":"Build passed."}}}'</span></code></pre>
-      </div>
-      <div class="card">
-        <span class="tag">4 · constrained Linux ARM64</span>
-        <h3>targets/arm64-linux/</h3>
-        <pre data-lang="sh"><code><span class="tok-cm"># dependency-free C runtime, 30 KB arena</span>
-<span class="tok-cmd">cd</span> targets/arm64-linux
-<span class="tok-cmd">zig</span> cc <span class="tok-flag">-target</span> aarch64-linux-musl <span class="tok-flag">-O3</span> <span class="tok-flag">-static</span> <span class="tok-flag">-s</span><span class="tok-op"> \</span>
-  snt_tiny.c snt_tiny_cli.c <span class="tok-flag">-lm</span> <span class="tok-flag">-o</span> snt_tiny_aarch64
-
-<span class="tok-cm"># phoneme ids on stdin -&gt; 24 kHz S16_LE PCM on stdout</span>
-<span class="tok-fn">./snt_tiny_aarch64</span> ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
-        <p>Measured on constrained Linux ARM64 (1.5 GHz quad-core, 30 KB RAM arena): 1.92 s of speech in 151 ms &mdash; <strong>12.7&times; real time</strong>. Receipt: <code>targets/arm64-linux/receipts/arm64-silent-e2e.json</code>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Composable library</h2>
-    <p class="sub">Pure <code>src/domain/</code> &mdash; zero <code>node:</code> imports, zero I/O, zero network. The same modules run in a browser, a Worker isolate, and the Node CLI.</p>
-    <pre data-lang="js"><code><span class="tok-cm">// pure src/domain/ — zero node: imports</span>
-<span class="tok-kw">import</span> { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
-
-<span class="tok-kw">const</span> ok = <span class="tok-kw">await</span> <span class="tok-fn">verifyCartridge</span>({ <span class="tok-key">id</span>: <span class="tok-str">"en-hfc-26k"</span>, <span class="tok-key">bytes</span>: cartridgeBytes }); <span class="tok-cm">// SHA-256 + parse</span>
-<span class="tok-kw">const</span> weights = <span class="tok-fn">parseBlob</span>(cartridgeBytes);
-<span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(text, phonemeConfig);                     <span class="tok-cm">// offline G2P -&gt; unpadded BOS..EOS</span>
-<span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(weights, ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32</span>
-<span class="tok-kw">const</span> plan = <span class="tok-fn">planVoice</span>({ text, <span class="tok-key">language</span>: <span class="tok-str">"en"</span> });                        <span class="tok-cm">// S0 / S1 / S2</span></code></pre>
   </section>
 
   <section id="audit">
-    <h2>Research audit: competition, benchmark &amp; eval</h2>
-    <p class="sub">Every <code>s0-voice</code> number below is measured by <code>node scripts/eval.mjs</code> and served live at <a href="/eval.json">/eval.json</a>. Competitor rows cite published specs and are labeled <code>published</code>; never mixed with local hardware receipts.</p>
+    <h2>The proof: competition, benchmark &amp; eval</h2>
+    <p class="sub">Every <code>s0-voice</code> number below is measured by <code>node scripts/eval.mjs</code> and served at <a href="/eval.json">/eval.json</a>. Competitor rows cite published specs and are labeled honestly.</p>
 
-    <h3>1 · Competitive landscape (53 KB S0 vs local neural vs cloud S2)</h3>
-    <div class="tbl-wrap" style="margin-bottom:24px">
+    <h3>1 · Competitive audit</h3>
+    <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Engine</th><th>Artifact size</th><th>First-chunk / startup</th><th>Cost / 1M chars</th><th>Honest trade-off</th></tr>
+          <tr><th>Engine</th><th>Artifact size</th><th>Cost / 1M chars</th><th>Honest trade-off</th></tr>
         </thead>
         <tbody>
           <tr>
-      <td class="s0"><strong>s0-voice (en-hfc-26k)</strong><br><span class="badge meas">measured</span> <span class="badge">S0 (this repo)</span></td>
-      <td class="s0">53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)<br><small style="color:var(--faint)">1x</small></td>
-      <td class="s0">6.52 ms Node · &lt;25 ms browser</td>
+      <td class="s0"><strong>s0-voice (en-hfc-26k)</strong><br><span class="tag-m">measured</span></td>
+      <td class="s0">53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)</td>
       <td class="s0">$0</td>
       <td class="s0">Single English voice; compact formant-neural timbre — not for audiobooks or expressive narration</td>
     </tr>
 <tr>
-      <td class="s2"><strong>Web Speech API</strong><br><span class="badge pub">published</span> <span class="badge">Browser OS</span></td>
-      <td class="s2">0 B download (OS voices)<br><small style="color:var(--faint)">0x</small></td>
-      <td class="s2">50–250 ms (varies by OS)</td>
+      <td class="s2"><strong>Web Speech API</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">0 B download (OS voices)</td>
       <td class="s2">$0</td>
       <td class="s2">Non-deterministic across OS/browsers, cannot export PCM/WAV, no SHA-256 verification</td>
     </tr>
 <tr>
-      <td class="s2"><strong>eSpeak-NG (WASM / C)</strong><br><span class="badge pub">published</span> <span class="badge">S0 formant</span></td>
-      <td class="s2">~1.5–3 MB WASM + data<br><small style="color:var(--faint)">~30–55x</small></td>
-      <td class="s2">&lt;20 ms</td>
+      <td class="s2"><strong>eSpeak-NG (WASM / C)</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">~1.5–3 MB WASM + data</td>
       <td class="s2">$0</td>
       <td class="s2">Robotic formant output; GPLv3 copyleft license; requires WASM or native binary</td>
     </tr>
 <tr>
-      <td class="s2"><strong>KittenTTS (ONNX)</strong><br><span class="badge pub">published</span> <span class="badge">S1 edge neural</span></td>
-      <td class="s2">~24 MB first-run download<br><small style="color:var(--faint)">~450x</small></td>
-      <td class="s2">100–400 ms after download</td>
+      <td class="s2"><strong>KittenTTS (ONNX)</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">~24 MB first-run download</td>
       <td class="s2">$0</td>
       <td class="s2">24 MB cold download + ONNX Runtime overhead; not viable in Worker isolates or tiny MCUs</td>
     </tr>
 <tr>
-      <td class="s2"><strong>Piper (VITS ONNX)</strong><br><span class="badge pub">published</span> <span class="badge">S1 edge neural</span></td>
-      <td class="s2">~16–63 MB per voice + ONNX Runtime<br><small style="color:var(--faint)">~300–1,200x</small></td>
-      <td class="s2">80–300 ms</td>
+      <td class="s2"><strong>Piper (VITS ONNX)</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">~16–63 MB per voice + ONNX Runtime</td>
       <td class="s2">$0</td>
       <td class="s2">Large voice downloads, &gt;100 MB RAM footprint, requires native ONNX + espeak-ng</td>
     </tr>
 <tr>
-      <td class="s2"><strong>Kokoro-82M (ONNX WebGPU)</strong><br><span class="badge pub">published</span> <span class="badge">S1/S2 local neural</span></td>
-      <td class="s2">~86–92 MB (q8) · ~330 MB (fp32)<br><small style="color:var(--faint)">~1,600–6,200x</small></td>
-      <td class="s2">Multi-second cold shader/model load; fast once warm on GPU</td>
+      <td class="s2"><strong>Kokoro-82M (ONNX WebGPU)</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">~86–92 MB (q8) · ~330 MB (fp32)</td>
       <td class="s2">$0</td>
       <td class="s2">Huge download &amp; RAM footprint; cold WebGPU warmup stalls first utterance</td>
     </tr>
 <tr>
-      <td class="s2"><strong>Supertonic TTS 2</strong><br><span class="badge pub">published</span> <span class="badge">S1/S2 local neural</span></td>
-      <td class="s2">~263 MB first-use download<br><small style="color:var(--faint)">~4,900x</small></td>
-      <td class="s2">Seconds cold download + init</td>
+      <td class="s2"><strong>Supertonic TTS 2</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">~263 MB first-use download</td>
       <td class="s2">$0</td>
       <td class="s2">263 MB download rules out instant edge/PWA reflex speech</td>
     </tr>
 <tr>
-      <td class="s2"><strong>Cloud Neural S2 (OpenAI tts-1 / Deepgram Aura-2 / ElevenLabs Flash v2.5)</strong><br><span class="badge pub">published</span> <span class="badge">S2 cloud neural</span></td>
-      <td class="s2">0 B client model (API call)<br><small style="color:var(--faint)">N/A (cloud)</small></td>
-      <td class="s2">150–800 ms network + queue</td>
+      <td class="s2"><strong>Cloud Neural S2 (OpenAI tts-1 / Deepgram Aura-2 / ElevenLabs Flash v2.5)</strong><br><span class="tag-p">published</span></td>
+      <td class="s2">0 B client model (API call)</td>
       <td class="s2">$15 (OpenAI) · $30 (Aura-2) · $40+ (ElevenLabs Flash v2.5)</td>
       <td class="s2">Network latency, API keys, recurring per-character cost, fails offline/airgapped</td>
     </tr>
@@ -366,109 +321,100 @@
       </table>
     </div>
 
-    <h3>2 · Reproducible benchmark (warm Node v22.23.4 + physical ARM64 receipt)</h3>
-    <div class="kpis" style="margin-bottom:12px">
-      <div class="kpi"><div class="k">First chunk p50 / p95</div><div class="v">6.52 / 8.18 ms</div></div>
-      <div class="kpi"><div class="k">Cold parseBlob()</div><div class="v">4.26 ms</div></div>
-      <div class="kpi"><div class="k">1M reflex calls (S0)</div><div class="v good">0</div></div>
-      <div class="kpi"><div class="k">1M calls on S2 cloud</div><div class="v">480&ndash;1280</div></div>
+    <h3>2 · Benchmark (Node v22.23.4 + physical ARM64 receipt)</h3>
+    <div class="metrics-line" style="margin-bottom:14px">
+      <div>first chunk p50 / p95<b>6.3 / 9.95 ms</b></div>
+      <div>cold parse<b>4.475 ms</b></div>
+      <div>1M reflex calls (S0)<b class="good">$0</b></div>
+      <div>1M calls (cloud S2)<b>$480&ndash;$1280</b></div>
     </div>
-    <div class="tbl-wrap" style="margin-bottom:24px">
+    <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Utterance tier</th><th>Audio</th><th>First chunk (4 frames)</th><th>Full synth p50</th><th>RTF</th><th>Speed</th></tr>
+          <tr><th>Utterance tier</th><th>Audio</th><th>First chunk</th><th>Full synth</th><th>Speed</th></tr>
         </thead>
         <tbody>
           <tr>
-      <td class="s0"><code>reflex</code> (2w / 13 ch)</td>
+      <td class="s0"><code>reflex</code> (2w)</td>
       <td class="s0">1.22 s</td>
-      <td class="s0">3.48 ms</td>
-      <td class="s0">14.74 ms</td>
-      <td class="s0">0.0121</td>
-      <td class="s0"><strong>82.5&times; RT</strong></td>
+      <td class="s0">3.49 ms</td>
+      <td class="s0">14.97 ms</td>
+      <td class="s0"><strong>81.2&times; RT</strong></td>
     </tr>
 <tr>
-      <td class="s0"><code>alert</code> (5w / 32 ch)</td>
+      <td class="s0"><code>alert</code> (5w)</td>
       <td class="s0">2.28 s</td>
-      <td class="s0">6.50 ms</td>
-      <td class="s0">34.11 ms</td>
-      <td class="s0">0.0149</td>
-      <td class="s0"><strong>66.9&times; RT</strong></td>
+      <td class="s0">6.24 ms</td>
+      <td class="s0">25.62 ms</td>
+      <td class="s0"><strong>89.1&times; RT</strong></td>
     </tr>
 <tr>
-      <td class="s0"><code>action</code> (10w / 58 ch)</td>
+      <td class="s0"><code>action</code> (10w)</td>
       <td class="s0">3.32 s</td>
-      <td class="s0">9.51 ms</td>
-      <td class="s0">48.79 ms</td>
-      <td class="s0">0.0147</td>
-      <td class="s0"><strong>68.0&times; RT</strong></td>
+      <td class="s0">9.16 ms</td>
+      <td class="s0">43.86 ms</td>
+      <td class="s0"><strong>75.6&times; RT</strong></td>
     </tr>
 <tr>
-      <td class="s0"><code>paragraph</code> (20w / 103 ch)</td>
+      <td class="s0"><code>paragraph</code> (20w)</td>
       <td class="s0">6.10 s</td>
-      <td class="s0">16.81 ms</td>
-      <td class="s0">92.22 ms</td>
-      <td class="s0">0.0151</td>
-      <td class="s0"><strong>66.2&times; RT</strong></td>
+      <td class="s0">16.50 ms</td>
+      <td class="s0">83.33 ms</td>
+      <td class="s0"><strong>73.2&times; RT</strong></td>
     </tr>
           <tr>
-      <td class="s0"><code>arm64-c</code> (1.5 GHz Cortex-A35, 30 KB arena)</td>
+      <td class="s0"><code>arm64-c</code> (Cortex-A35, 30 KB arena)</td>
       <td class="s0">1.92 s</td>
-      <td class="s0">static C ELF (88.9 KB)</td>
+      <td class="s0">88.9 KB ELF</td>
       <td class="s0">151.0 ms</td>
-      <td class="s0">0.0786</td>
       <td class="s0"><strong>12.7&times; RT</strong></td>
     </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>3 · Eval scorecard (24 utterances · 12 routing checks · tamper fail-closed)</h3>
-    <div class="kpis" style="margin-bottom:12px">
-      <div class="kpi"><div class="k">Lexicon hit rate</div><div class="v">71.3%</div></div>
-      <div class="kpi"><div class="k">Acoustic &amp; signal</div><div class="v good">24/24</div></div>
-      <div class="kpi"><div class="k">Stream vs batch</div><div class="v good">1.49e-8</div></div>
-      <div class="kpi"><div class="k">S0/S1/S2 routing</div><div class="v good">12/12</div></div>
+    <h3>3 · 24-utterance eval &amp; honest limits</h3>
+    <div class="metrics-line" style="margin-bottom:14px">
+      <div>lexicon hit<b>71.3%</b></div>
+      <div>acoustic &amp; determinism<b class="good">24/24</b></div>
+      <div>stream parity<b>maxErr 1.49e-8</b></div>
+      <div>S0/S1/S2 routing<b class="good">12/12</b></div>
     </div>
-    <div class="tbl-wrap" style="margin-bottom:16px">
+    <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Eval bucket</th><th>Utterances</th><th>Lexicon hits</th><th>Rule fallbacks</th><th>Signal + determinism</th></tr>
+          <tr><th>Bucket</th><th>Lexicon hits</th><th>Rule fallbacks</th><th>Signal + determinism</th></tr>
         </thead>
         <tbody>
           <tr>
       <td class="s0"><code>agent_reflex</code></td>
-      <td class="s0">6</td>
       <td class="s0">14/17 (82.4%)</td>
       <td class="s0">3</td>
-      <td class="s0"><span class="good">6/6 PASS</span></td>
+      <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
 <tr>
       <td class="s0"><code>alerts_numbers</code></td>
-      <td class="s0">6</td>
       <td class="s0">14/20 (70%)</td>
       <td class="s0">6</td>
-      <td class="s0"><span class="good">6/6 PASS</span></td>
+      <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
 <tr>
       <td class="s0"><code>dev_jargon</code></td>
-      <td class="s0">6</td>
       <td class="s0">9/21 (42.9%)</td>
       <td class="s0">12</td>
-      <td class="s0"><span class="good">6/6 PASS</span></td>
+      <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
 <tr>
       <td class="s0"><code>general_english</code></td>
-      <td class="s0">6</td>
       <td class="s0">25/29 (86.2%)</td>
       <td class="s0">4</td>
-      <td class="s0"><span class="good">6/6 PASS</span></td>
+      <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Honest limits: when to escalate to S2</h3>
+    <h3>When to escalate to S2</h3>
     <ul class="limits">
       <li>Single English voice (en-hfc-26k): non-English text must escalate to S2.</li>
 <li>Compact formant-neural timbre: clearly intelligible for short reflex alerts, not competitive with Kokoro-82M or cloud neural S2 for audiobooks or emotional storytelling.</li>
@@ -478,16 +424,49 @@
   </section>
 
   <section>
-    <h2>Take it with you</h2>
-    <p class="sub">No registry, no namespace: clone it or open it on Spore.</p>
-    <div class="cta">
-      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg><span>Open live Spore app</span></a>
+    <h2>Four ways to run it</h2>
+    <p class="sub">Distributed directly from GitHub and canonical Spore. No package registry, no namespace squatting, no install step.</p>
+    <div class="cols2">
+      <div class="ex">
+        <h4>1 · Browser / Worker (pure ESM)</h4>
+        <pre data-lang="js"><code><span class="tok-cm">// self-contained: 53 KB cartridge, zero node: imports</span>
+<span class="tok-kw">import</span> { textToIds, streamIds, parseBlob } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
+<span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(<span class="tok-str">"Build passed."</span>, phonemeConfig);
+<span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(<span class="tok-fn">parseBlob</span>(bytes), ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) {
+  <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32</span>
+}</code></pre>
+      </div>
+      <div class="ex">
+        <h4>2 · Local CLI / agent hook</h4>
+        <pre data-lang="sh"><code><span class="tok-cm"># zero dependencies, silent by default -&gt; 24 kHz WAV</span>
+<span class="tok-cmd">git</span> clone <span class="tok-key">https://github.com/acoyfellow/s0-voice</span>
+<span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs <span class="tok-str">"Build passed."</span> <span class="tok-flag">--out</span> build.wav
+
+<span class="tok-cm"># or pipe straight to aplay</span>
+<span class="tok-cmd">echo</span> <span class="tok-str">"Approval needed."</span><span class="tok-op"> | </span><span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
+      </div>
+      <div class="ex">
+        <h4>3 · Agent MCP (/mcp)</h4>
+        <pre data-lang="sh"><code><span class="tok-cm"># JSON-RPC 2.0: s0_voice_list · verify · plan · synth_stats</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-key">https://s0-voice.customer0.dev/mcp</span>   <span class="tok-flag">-H</span> <span class="tok-str">'content-type: application/json'</span>   <span class="tok-flag">-d</span> <span class="tok-str">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"s0_voice_synth_stats","arguments":{"text":"Build passed."}}}'</span></code></pre>
+      </div>
+      <div class="ex">
+        <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+        <pre data-lang="sh"><code><span class="tok-cm"># dependency-free C runtime, 12.7x RT on 1.5 GHz Cortex-A35</span>
+<span class="tok-cmd">cd</span> targets/arm64-linux
+<span class="tok-cmd">zig</span> cc <span class="tok-flag">-target</span> aarch64-linux-musl <span class="tok-flag">-O3</span> <span class="tok-flag">-static</span> <span class="tok-flag">-s</span>   snt_tiny.c snt_tiny_cli.c <span class="tok-flag">-lm</span> <span class="tok-flag">-o</span> snt_tiny_aarch64
+<span class="tok-fn">./snt_tiny_aarch64</span> ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
+      </div>
+    </div>
+
+    <div class="cta" style="margin-top:28px">
+      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg><span>Open on Spore</span></a>
       <a href="https://github.com/acoyfellow/s0-voice"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12A11.5 11.5 0 0 0 12 .5z"/></svg><span>acoyfellow/s0-voice</span></a>
     </div>
   </section>
 
   <footer>
-    <span>s0-voice · open source MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
+    <span>s0-voice · MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
     <span><a href="/eval.json">eval.json</a> · <a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
   </footer>
 </div>
