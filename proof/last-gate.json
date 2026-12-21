@@ -1,6 +1,6 @@
 {
   "schema": "s0-voice.gate.v1",
-  "generatedAt": "2026-12-21T00:53:48.926Z",
+  "generatedAt": "2026-12-21T10:31:08.811Z",
   "node": "v22.23.4",
   "cartridge": {
     "id": "en-hfc-26k",
@@ -83,17 +83,17 @@
   "firstChunk": {
     "frames": 4,
     "samples": 768,
-    "msMedianWarm": 9.93,
-    "msMinWarm": 9.07,
-    "msMaxWarm": 14.28,
+    "msMedianWarm": 9.77,
+    "msMinWarm": 9.45,
+    "msMaxWarm": 12.13,
     "runs": [
-      9.07,
-      9.08,
-      9.36,
+      9.45,
+      9.55,
+      9.61,
+      9.77,
       9.93,
-      10.64,
-      10.74,
-      14.28
+      10.73,
+      12.13
     ]
   },
   "costUsd": 0,

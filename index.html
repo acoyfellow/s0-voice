@@ -122,10 +122,14 @@
   .cols3 p { font-size: 13.5px; color: var(--dim); margin: 0; }
   .cols3 .num { font: 500 11.5px/1 var(--mono); color: var(--faint); margin-bottom: 8px; }
 
-  /* Two-column code examples — clean, unboxed */
-  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
-  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0 0 8px; }
-  .ex p { font-size: 13px; color: var(--dim); margin: 8px 0 0; }
+  /* Code examples — full-width editorial stack, zero horizontal blowout */
+  .examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ex { min-width: 0; }
+  .ex-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0; }
+  .copy-btn { font: 500 11px/1 var(--mono); padding: 5px 9px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--dim); cursor: pointer; }
+  .copy-btn:hover { border-color: var(--field); color: var(--field); }
+  .copy-btn.copied { border-color: var(--good); color: var(--good); }
 
   pre, code { font-family: var(--mono); font-size: 12px; }
   pre {
@@ -171,7 +175,7 @@
   footer a:hover { color: var(--field); }
 
   @media (max-width: 720px) {
-    .cols3, .cols2 { grid-template-columns: 1fr; }
+    .cols3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -323,8 +327,8 @@
 
     <h3>2 · Benchmark (Node v22.23.4 + physical ARM64 receipt)</h3>
     <div class="metrics-line" style="margin-bottom:14px">
-      <div>first chunk p50 / p95<b>6.3 / 9.95 ms</b></div>
-      <div>cold parse<b>4.475 ms</b></div>
+      <div>first chunk p50 / p95<b>5.93 / 7.67 ms</b></div>
+      <div>cold parse<b>4.169 ms</b></div>
       <div>1M reflex calls (S0)<b class="good">$0</b></div>
       <div>1M calls (cloud S2)<b>$480&ndash;$1280</b></div>
     </div>
@@ -337,30 +341,30 @@
           <tr>
       <td class="s0"><code>reflex</code> (2w)</td>
       <td class="s0">1.22 s</td>
-      <td class="s0">3.49 ms</td>
-      <td class="s0">14.97 ms</td>
-      <td class="s0"><strong>81.2&times; RT</strong></td>
+      <td class="s0">3.27 ms</td>
+      <td class="s0">14.69 ms</td>
+      <td class="s0"><strong>82.8&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>alert</code> (5w)</td>
       <td class="s0">2.28 s</td>
-      <td class="s0">6.24 ms</td>
-      <td class="s0">25.62 ms</td>
-      <td class="s0"><strong>89.1&times; RT</strong></td>
+      <td class="s0">6.39 ms</td>
+      <td class="s0">29.11 ms</td>
+      <td class="s0"><strong>78.4&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>action</code> (10w)</td>
       <td class="s0">3.32 s</td>
-      <td class="s0">9.16 ms</td>
-      <td class="s0">43.86 ms</td>
-      <td class="s0"><strong>75.6&times; RT</strong></td>
+      <td class="s0">9.39 ms</td>
+      <td class="s0">42.63 ms</td>
+      <td class="s0"><strong>77.8&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>paragraph</code> (20w)</td>
       <td class="s0">6.10 s</td>
-      <td class="s0">16.50 ms</td>
-      <td class="s0">83.33 ms</td>
-      <td class="s0"><strong>73.2&times; RT</strong></td>
+      <td class="s0">15.67 ms</td>
+      <td class="s0">81.72 ms</td>
+      <td class="s0"><strong>74.7&times; RT</strong></td>
     </tr>
           <tr>
       <td class="s0"><code>arm64-c</code> (Cortex-A35, 30 KB arena)</td>
@@ -426,18 +430,25 @@
   <section>
     <h2>Four ways to run it</h2>
     <p class="sub">Distributed directly from GitHub and canonical Spore. No package registry, no namespace squatting, no install step.</p>
-    <div class="cols2">
+    <div class="examples">
       <div class="ex">
-        <h4>1 · Browser / Worker (pure ESM)</h4>
+        <div class="ex-head">
+          <h4>1 · Browser / Worker (pure ESM)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="js"><code><span class="tok-cm">// self-contained: 53 KB cartridge, zero node: imports</span>
 <span class="tok-kw">import</span> { textToIds, streamIds, parseBlob } <span class="tok-kw">from</span> <span class="tok-str">"https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js"</span>;
+
 <span class="tok-kw">const</span> { ipa, ids } = <span class="tok-fn">textToIds</span>(<span class="tok-str">"Build passed."</span>, phonemeConfig);
 <span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">streamIds</span>(<span class="tok-fn">parseBlob</span>(bytes), ids, { <span class="tok-key">firstChunkFrames</span>: <span class="tok-num">4</span> })) {
   <span class="tok-fn">play</span>(chunk); <span class="tok-cm">// 24 kHz mono Float32</span>
 }</code></pre>
       </div>
       <div class="ex">
-        <h4>2 · Local CLI / agent hook</h4>
+        <div class="ex-head">
+          <h4>2 · Local CLI / agent hook</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"><code><span class="tok-cm"># zero dependencies, silent by default -&gt; 24 kHz WAV</span>
 <span class="tok-cmd">git</span> clone <span class="tok-key">https://github.com/acoyfellow/s0-voice</span>
 <span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs <span class="tok-str">"Build passed."</span> <span class="tok-flag">--out</span> build.wav
@@ -446,16 +457,35 @@
 <span class="tok-cmd">echo</span> <span class="tok-str">"Approval needed."</span><span class="tok-op"> | </span><span class="tok-cmd">node</span> s0-voice/bin/s0-voice.mjs<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
       </div>
       <div class="ex">
-        <h4>3 · Agent MCP (/mcp)</h4>
+        <div class="ex-head">
+          <h4>3 · Agent MCP (/mcp)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"><code><span class="tok-cm"># JSON-RPC 2.0: s0_voice_list · verify · plan · synth_stats</span>
-<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-key">https://s0-voice.customer0.dev/mcp</span>   <span class="tok-flag">-H</span> <span class="tok-str">'content-type: application/json'</span>   <span class="tok-flag">-d</span> <span class="tok-str">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"s0_voice_synth_stats","arguments":{"text":"Build passed."}}}'</span></code></pre>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-key">https://s0-voice.customer0.dev/mcp</span><span class="tok-op"> \</span>
+  <span class="tok-flag">-H</span> <span class="tok-str">'content-type: application/json'</span><span class="tok-op"> \</span>
+  <span class="tok-flag">-d</span> '{
+    <span class="tok-str">"jsonrpc"</span>: <span class="tok-str">"2.0"</span>,
+    <span class="tok-str">"id"</span>: 1,
+    <span class="tok-str">"method"</span>: <span class="tok-str">"tools/call"</span>,
+    <span class="tok-str">"params"</span>: {
+      <span class="tok-str">"name"</span>: <span class="tok-str">"s0_voice_synth_stats"</span>,
+      <span class="tok-str">"arguments"</span>: { <span class="tok-str">"text"</span>: <span class="tok-str">"Build passed."</span> }
+    }
+  }'</code></pre>
       </div>
       <div class="ex">
-        <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+        <div class="ex-head">
+          <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"><code><span class="tok-cm"># dependency-free C runtime, 12.7x RT on 1.5 GHz Cortex-A35</span>
 <span class="tok-cmd">cd</span> targets/arm64-linux
-<span class="tok-cmd">zig</span> cc <span class="tok-flag">-target</span> aarch64-linux-musl <span class="tok-flag">-O3</span> <span class="tok-flag">-static</span> <span class="tok-flag">-s</span>   snt_tiny.c snt_tiny_cli.c <span class="tok-flag">-lm</span> <span class="tok-flag">-o</span> snt_tiny_aarch64
-<span class="tok-fn">./snt_tiny_aarch64</span> ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt<span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
+<span class="tok-cmd">zig</span> cc <span class="tok-flag">-target</span> aarch64-linux-musl <span class="tok-flag">-O3</span> <span class="tok-flag">-static</span> <span class="tok-flag">-s</span><span class="tok-op"> \</span>
+  snt_tiny.c snt_tiny_cli.c <span class="tok-flag">-lm</span> <span class="tok-flag">-o</span> snt_tiny_aarch64
+
+<span class="tok-fn">./snt_tiny_aarch64</span> ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt<span class="tok-op"> \</span>
+ <span class="tok-op"> | </span><span class="tok-cmd">aplay</span> <span class="tok-flag">-f</span> S16_LE <span class="tok-flag">-r</span> 24000 <span class="tok-flag">-c</span> 1</code></pre>
       </div>
     </div>
 
@@ -1279,6 +1309,21 @@
     metaBadge.textContent = "route: " + plan.tier;
     $("kCost").textContent = "$" + plan.costUsd;
     $("kCost").className = plan.costUsd > 0 ? "v warn" : "v good";
+  });
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const pre = btn.closest(".ex")?.querySelector("pre");
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent || "");
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      } catch {
+        btn.textContent = "Select text";
+      }
+    });
   });
 })();
 </script>

@@ -122,10 +122,14 @@
   .cols3 p { font-size: 13.5px; color: var(--dim); margin: 0; }
   .cols3 .num { font: 500 11.5px/1 var(--mono); color: var(--faint); margin-bottom: 8px; }
 
-  /* Two-column code examples — clean, unboxed */
-  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
-  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0 0 8px; }
-  .ex p { font-size: 13px; color: var(--dim); margin: 8px 0 0; }
+  /* Code examples — full-width editorial stack, zero horizontal blowout */
+  .examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ex { min-width: 0; }
+  .ex-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0; }
+  .copy-btn { font: 500 11px/1 var(--mono); padding: 5px 9px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--dim); cursor: pointer; }
+  .copy-btn:hover { border-color: var(--field); color: var(--field); }
+  .copy-btn.copied { border-color: var(--good); color: var(--good); }
 
   pre, code { font-family: var(--mono); font-size: 12px; }
   pre {
@@ -171,7 +175,7 @@
   footer a:hover { color: var(--field); }
 
   @media (max-width: 720px) {
-    .cols3, .cols2 { grid-template-columns: 1fr; }
+    .cols3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -255,18 +259,25 @@ __EVAL_AUDIT_HTML__
   <section>
     <h2>Four ways to run it</h2>
     <p class="sub">Distributed directly from GitHub and canonical Spore. No package registry, no namespace squatting, no install step.</p>
-    <div class="cols2">
+    <div class="examples">
       <div class="ex">
-        <h4>1 · Browser / Worker (pure ESM)</h4>
+        <div class="ex-head">
+          <h4>1 · Browser / Worker (pure ESM)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="js">// self-contained: 53 KB cartridge, zero node: imports
 import { textToIds, streamIds, parseBlob } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
+
 const { ipa, ids } = textToIds("Build passed.", phonemeConfig);
 for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
   play(chunk); // 24 kHz mono Float32
 }</pre>
       </div>
       <div class="ex">
-        <h4>2 · Local CLI / agent hook</h4>
+        <div class="ex-head">
+          <h4>2 · Local CLI / agent hook</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"># zero dependencies, silent by default -> 24 kHz WAV
 git clone https://github.com/acoyfellow/s0-voice
 node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
@@ -275,16 +286,35 @@ node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
 echo "Approval needed." | node s0-voice/bin/s0-voice.mjs | aplay -f S16_LE -r 24000 -c 1</pre>
       </div>
       <div class="ex">
-        <h4>3 · Agent MCP (/mcp)</h4>
+        <div class="ex-head">
+          <h4>3 · Agent MCP (/mcp)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"># JSON-RPC 2.0: s0_voice_list · verify · plan · synth_stats
-curl -s https://s0-voice.customer0.dev/mcp   -H 'content-type: application/json'   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"s0_voice_synth_stats","arguments":{"text":"Build passed."}}}'</pre>
+curl -s https://s0-voice.customer0.dev/mcp \
+  -H 'content-type: application/json' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "s0_voice_synth_stats",
+      "arguments": { "text": "Build passed." }
+    }
+  }'</pre>
       </div>
       <div class="ex">
-        <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+        <div class="ex-head">
+          <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
         <pre data-lang="sh"># dependency-free C runtime, 12.7x RT on 1.5 GHz Cortex-A35
 cd targets/arm64-linux
-zig cc -target aarch64-linux-musl -O3 -static -s   snt_tiny.c snt_tiny_cli.c -lm -o snt_tiny_aarch64
-./snt_tiny_aarch64 ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt | aplay -f S16_LE -r 24000 -c 1</pre>
+zig cc -target aarch64-linux-musl -O3 -static -s \
+  snt_tiny.c snt_tiny_cli.c -lm -o snt_tiny_aarch64
+
+./snt_tiny_aarch64 ../../src/cartridges/en-hfc-26k/tiny_f16.bin &lt; ids.txt \
+  | aplay -f S16_LE -r 24000 -c 1</pre>
       </div>
     </div>
 
@@ -498,6 +528,21 @@ zig cc -target aarch64-linux-musl -O3 -static -s   snt_tiny.c snt_tiny_cli.c -lm
     metaBadge.textContent = "route: " + plan.tier;
     $("kCost").textContent = "$" + plan.costUsd;
     $("kCost").className = plan.costUsd > 0 ? "v warn" : "v good";
+  });
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const pre = btn.closest(".ex")?.querySelector("pre");
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent || "");
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      } catch {
+        btn.textContent = "Select text";
+      }
+    });
   });
 })();
 </script>
