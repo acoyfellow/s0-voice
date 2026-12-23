@@ -1,12 +1,12 @@
 # s0-voice
 
-**System 0 Voice — a 53 KB zero-GPU TTS cartridge + offline English G2P for the edge, the browser, the CLI, and constrained ARM64.**
+**A 53 KB voice that reads anything aloud on your own device, with no signal, account, or cost.**
 
 Stop paying 300–800 ms of cloud TTS latency, an API key, and a GPU bill to say *“Build passed.”* `s0-voice` turns short reflex speech into a local function call: **under 25 ms first chunk, $0, works offline.**
 
 - GitHub: https://github.com/acoyfellow/s0-voice
-- Spore (live demo): https://spore.customer0.dev/apps/acoyfellow/s0-voice/
-- Worker target: https://s0-voice.customer0.dev (you deploy it to your own Cloudflare account: `wrangler deploy`)
+- Spore (live demo): https://spore.customer0.dev/acoyfellow/s0-voice
+- Live: https://s0-voice.customer0.dev (installable; works offline after the first visit)
 
 No registry and no namespace: clone the repo or open it on Spore. There is nothing to install.
 
@@ -17,8 +17,9 @@ Agent stacks and PWAs speak short, repetitive, reflex messages all day — *“B
 | | s0-voice |
 |---|---|
 | cartridge | **53,254 B** `en-hfc-26k` (sanoTTS, MIT), SHA-256 verified |
-| offline G2P | **2,290-word** CMUdict lexicon + spelling rules (numbers, letter names, suffix stress) — no espeak, no WASM, no network |
-| first chunk | **< 25 ms warm** (measured: 4.02 ms median on the gate host, 4-frame = 768-sample first chunk) |
+| offline G2P | common words exact, every other word through a 37 KB letter-to-sound tree, both distilled from CMUdict — no espeak, no WASM, no network |
+| first chunk | **< 25 ms warm** in Node (this run: `proof/last-gate.json`); in Chromium, press to first audio is about 25 ms the first time and 16 ms after, or about 100 ms with the CPU slowed 4× |
+| size of the whole thing | 53 KB is the voice alone. With pronunciation and code, `s0-voice.js` is about 270 KB, or 150 KB gzipped |
 | cost | **$0** marginal, no API key, no GPU |
 | network | **none** — works in offline PWAs, airgapped labs, embedded Linux |
 | constrained hardware | **30,240 B RAM arena**, 12.7× real time on a 1.5 GHz quad-core ARM64 |
@@ -48,19 +49,29 @@ Use S0 by default. Escalate to S2 only when the job is genuinely a System 2 job.
 
 ### 1 · Browser / offline PWA
 
-Import the pure domain, or drop the self-contained bundle (`globalThis.S0Voice`) with the cartridge inlined — no network at runtime.
+Save [`s0-voice.js`](https://s0-voice.customer0.dev/s0-voice.js) next to your page. It is one ES module with the voice inside, so it works offline.
 
 ```js
-import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
+import { speak, stop } from "./s0-voice.js";
 
-const ok = await verifyCartridge({ id: "en-hfc-26k", bytes: cartridgeBytes }); // SHA-256 + real parse
-const weights = parseBlob(cartridgeBytes);
-const { ipa, ids } = textToIds("Build passed.", phonemeConfig);        // offline G2P -> unpadded BOS..EOS
-for (const chunk of streamIds(weights, ids, { firstChunkFrames: 4 })) play(chunk); // 24 kHz mono Float32
-const plan = planVoice({ text, language: "en" });                      // S0 / S1 / S2
+button.onclick = async () => {
+  const { completed, unspoken } = await speak("Take 5 mg at 10:30 a.m.", {
+    rate: 0.8,                       // 0.25 to 4, pitch unchanged
+    warmth: 1,                       // 0 = clear (default), 1 = warmer
+    onWord: (w) => highlight(w)      // { start, end } in your text; null when done
+  });
+};
 ```
 
-Files: `src/domain/index.js` (ESM), `src/generated/s0-voice.iife.js` (browser IIFE, `globalThis.S0Voice`), `src/cartridges/en-hfc-26k/` (the cartridge + phoneme config).
+Call `speak` from a click or key press: browsers block audio before that. `unspoken` lists words this English voice skipped.
+
+To handle the audio yourself, use the pure library in `src/domain/`:
+
+```js
+for (const { samples, words } of speakStream(weights, text, phonemeConfig, { rate: 1 })) play(samples); // 24 kHz mono Float32
+```
+
+It works one sentence at a time, so a whole book starts as fast as one word. The first piece of each sentence carries `words`: `{ start, end, from, to }`, character range and seconds.
 
 ### 2 · Local CLI / agent hook
 
@@ -73,6 +84,7 @@ node s0-voice/bin/s0-voice.mjs "Build passed." --out build.wav
 # stream straight to your speaker tool
 echo "Approval needed." | node s0-voice/bin/s0-voice.mjs | aplay -f S16_LE -r 24000 -c 1
 
+node s0-voice/bin/s0-voice.mjs "Slow and warm." --rate 0.7 --warm --out slow.wav
 node s0-voice/bin/s0-voice.mjs --ipa "Two alerts fired."      # offline G2P only
 node s0-voice/bin/s0-voice.mjs --ids "Two alerts fired."      # phoneme ids, no PAD 0
 node s0-voice/bin/s0-voice.mjs --plan "Approval needed." --neural   # S2 route
@@ -110,10 +122,11 @@ Measured on constrained Linux ARM64 (1.5 GHz quad-core, 30 KB RAM arena): **1.92
 |---|---|
 | Cartridge | `tiny_f16.bin`, **53,254 B**, SHA-256 `66976709…7b4e`, 26,515 stored numbers, 166 vocab |
 | Integrity | `verifyCartridge()` accepts the real bytes, rejects a single flipped byte |
-| G2P | 2,290-word lexicon; every emitted phoneme is in the cartridge map; numbers and letter names spoken |
+| Pronunciation | on 12,113 CMUdict words the tree never saw: 51.7% exactly right, 10.6% phone error (`proof/g2p-train.json`) |
+| Intelligibility | a speech recognizer (Whisper base.en) mishears 10.9% of words in 40 neutral Harvard sentences, down from 16.0% in the last release; on 30 everyday sentences written to target known mistakes, 2.9%, down from 16.9% (`proof/listen.json`) |
 | Phoneme ids | unpadded `BOS..EOS`, **zero PAD (0) tokens**; diphthongs (`aɪ aʊ ɔɪ eɪ oʊ`) map to single tokens |
 | Synthesis | “Build passed. Approval needed. Two alerts fired.” → 56 ids → **84,992 samples = 3.541 s @ 24 kHz**, peak 0.268 |
-| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **~4 ms** median of 7 (warm; exact number in `proof/last-gate.json`) |
+| First chunk | `streamIds(firstChunkFrames: 4)` → 768 samples in **under 25 ms**, median of 7 (warm; exact number in `proof/last-gate.json`) |
 | Cost | $0, no GPU, no network |
 | CLI | `bin/s0-voice.mjs` writes a valid 24 kHz S16_LE mono WAV, deterministic, silent by default |
 | ARM64 | 151 ms for 1.92 s (12.7× RT), 30,240 B arena |
@@ -123,7 +136,7 @@ Cold first-chunk on a fresh isolate includes JIT warmup — reported honestly by
 ## Library surface
 
 Domain exports (`src/domain/index.js`, zero `node:` imports, zero I/O):
-`parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `textToIds`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `englishToIpa`, `wordToIpa`, `LEXICON_SIZE`, `TIERS`, `createAckBank`, `DEFAULT_ACKS`, `DEFAULT_ACK_KEYS`, `createAudioPacketQueue`, `DEFAULT_FADE_SAMPLES`.
+`parseBlob`, `synthesizeIds`, `streamIds`, `storedNumbers`, `sha256Hex`, `verifyCartridge`, `cartridgeDigest`, `registerCartridge`, `listCartridges`, `getCartridge`, `idsFromIpa`, `idsFromPhonemeConfig`, `textToIds`, `checkIds`, `hasPadIds`, `planVoice`, `offlineTiers`, `estimateS2CostUsd`, `speakStream`, `prepareSpeech`, `wordTimings`, `createFinish`, `speechTokens`, `splitSentences`, `englishToIpa`, `wordToIpa`, `LEXICON_SIZE`, `TIERS`, `createAckBank`, `DEFAULT_ACKS`, `DEFAULT_ACK_KEYS`, `createAudioPacketQueue`, `DEFAULT_FADE_SAMPLES`.
 
 ### Ack bank (mask S2 latency)
 
@@ -160,7 +173,9 @@ Nothing is trusted until `verifyCartridge({ id, bytes })` re-hashes the bytes an
 
 | Route | What |
 |---|---|
-| `GET /` | self-contained demo: obsidian `#0a0a0a`, Field Cyan `#38bdf8`, Obel Mono, cartridge + bundle inlined, **silent until you press Speak**; Download .wav, SHA-256 verify, S0/S1/S2 route planner |
+| `GET /` | the reader: type, paste, or share text to it; words light up as they are spoken; silent until you press Speak |
+| `GET /s0-voice.js` | the library with the voice inside, one ES module |
+| `GET /manifest.webmanifest`, `/sw.js` | installable offline app |
 | `GET /llms.txt` | machine-readable summary |
 | `GET /status.json` | honest proven vs not-proven claims |
 | `GET /cartridges/en-hfc-26k/tiny_f16.bin` | the 53 KB cartridge (`x-s0-sha256` header) |
@@ -190,4 +205,4 @@ wrangler deploy             # your account: set account_id + routes in wrangler.
 
 ## License
 
-MIT. The `en-hfc-26k` cartridge and the sanoTTS runtime (`tiny_voice.js`, `nano_dsp.js`, `nano_front.js`, `nano_piper_voice.js`, `piper_front.js`) come from Ampixa Labs' sanoTTS (MIT), vendored via [r36s-voice](https://github.com/acoyfellow/r36s-voice). The offline lexicon is generated from CMUdict + a frequency word list.
+MIT. The `en-hfc-26k` cartridge and the sanoTTS runtime (`tiny_voice.js`, `nano_dsp.js`, `nano_front.js`, `nano_piper_voice.js`, `piper_front.js`) come from Ampixa Labs' sanoTTS (MIT), vendored via [r36s-voice](https://github.com/acoyfellow/r36s-voice). The lexicon and letter-to-sound tree are distilled from [CMUdict](https://github.com/cmusphinx/cmudict), Copyright (C) 1993-2015 Carnegie Mellon University (BSD-style license); `scripts/train-g2p.mjs` rebuilds them.

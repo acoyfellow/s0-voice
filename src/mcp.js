@@ -76,7 +76,7 @@ export const MCP_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        text: { type: "string", description: "English text -> offline G2P (2,290-word lexicon + rules) -> IPA" },
+        text: { type: "string", description: "English text -> offline G2P -> IPA" },
         ipa: { type: "string", description: "IPA directly; overrides text" },
         ids: { type: "array", items: { type: "number" }, description: "Raw sanoTTS phoneme ids (BOS..EOS, no PAD 0); overrides text/ipa" },
         lengthScale: { type: "number", description: "Duration scale, default 1.0" },
@@ -91,7 +91,7 @@ function resolveIds(args = {}) {
   if (typeof args.ipa === "string" && args.ipa.length) {
     return { ids: idsFromPhonemeConfig(args.ipa, PHONEME_CONFIG), ipa: args.ipa };
   }
-  // Offline English G2P (2,290-word CMUdict lexicon + spelling rules) -> unpadded ids.
+  // Offline English G2P (lexicon + letter-to-sound tree) -> unpadded ids.
   return textToIds(String(args.text ?? "Hello from System Zero."), PHONEME_CONFIG);
 }
 
@@ -138,6 +138,10 @@ export function synthStats(args = {}) {
   warm.sort((a, b) => a - b);
   const firstChunkMsWarm = warm[1];
 
+  // Cloudflare Workers freeze the clock while code runs, so elapsed time there is always 0. Say "not measured".
+  const clockWorks = coldMs > 0;
+  const ms = (v) => (clockWorks ? +v.toFixed(2) : null);
+
   return {
     ok: true,
     tier: "S0",
@@ -150,11 +154,12 @@ export function synthStats(args = {}) {
     padFree: !hasPadIds(ids),
     sampleRate: SAMPLE_RATE,
     firstChunkSamples,
-    firstChunkMsCold: +firstChunkMsCold.toFixed(2),
-    firstChunkMsWarm: +firstChunkMsWarm.toFixed(2),
-    firstChunkMsWarmSamples: warm.map((v) => +v.toFixed(2)),
-    parseMs: +parseMs.toFixed(2),
-    synthMs: +coldMs.toFixed(2),
+    firstChunkMsCold: ms(firstChunkMsCold),
+    firstChunkMsWarm: ms(firstChunkMsWarm),
+    firstChunkMsWarmSamples: warm.map(ms),
+    parseMs: ms(parseMs),
+    synthMs: ms(coldMs),
+    timing: clockWorks ? "measured" : "not measured: this host freezes its clock during execution",
     samples,
     durationSec: +(samples / SAMPLE_RATE).toFixed(3),
     peak: +peak.toFixed(4),

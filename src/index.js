@@ -1,13 +1,15 @@
 // s0-voice Cloudflare Worker: landing page, llms.txt, status.json, cartridge bytes, and POST /mcp.
-import { MCP_TOOLS, handleMcpCall, cartridgeBytes, META } from "./mcp.js";
+import { MCP_TOOLS, handleMcpCall, cartridgeBytes, decodeBase64, META } from "./mcp.js";
 import { planVoice, verifyCartridge, listCartridges } from "./domain/index.js";
 import { STATUS } from "./status.js";
 import { LANDING_HTML, MARK_SVG } from "./generated/landing.js";
 import { EVAL_REPORT } from "./generated/eval.js";
+import { LIB_JS } from "./generated/lib.js";
+import { MANIFEST, SW_JS, ICONS } from "./generated/pwa.js";
 import { CARTRIDGE_ID, MODEL_BYTES, MODEL_SHA256 } from "./generated/cartridge.js";
 
 const LLMS_TXT = `# s0-voice — System 0 Voice
-> Stop paying cloud TTS latency (300-800 ms), API keys, and GPU bills for short reflex speech. A 53 KB zero-GPU voice cartridge + 2,290-word offline English G2P that speaks in under 25 ms for $0 — browser, CLI, Worker isolate, MCP, or constrained ARM64.
+> Stop paying cloud TTS latency (300-800 ms), API keys, and GPU bills for short reflex speech. A 53 KB zero-GPU voice cartridge + offline English pronunciation that speaks in under 25 ms for $0 — browser, CLI, Worker isolate, MCP, or constrained ARM64.
 
 Site: https://s0-voice.customer0.dev
 Repo: https://github.com/acoyfellow/s0-voice
@@ -24,7 +26,7 @@ Spore: https://spore.customer0.dev/apps/acoyfellow/s0-voice/
 - S1: a previously synthesized S0 clip served from cache — zero synthesis, $0.
 
 ## How (no registry, no install step — GitHub or Spore only)
-- Browser / offline PWA: import from src/domain/index.js, or drop the self-contained src/generated/s0-voice.iife.js (globalThis.S0Voice).
+- Browser / offline PWA: save https://s0-voice.customer0.dev/s0-voice.js next to your page (one ES module, voice included): import { speak, stop } from "./s0-voice.js"; speak("Build passed.").
 - Local CLI / agent hook: node bin/s0-voice.mjs "Build passed." --out build.wav  (zero dependencies, silent by default)
 - Agent MCP: POST https://s0-voice.customer0.dev/mcp (JSON-RPC 2.0)
 - Constrained ARM64 C: targets/arm64-linux/ (snt_tiny.c, snt_tiny.h, snt_tiny_cli.c; 30,240 B arena; 12.7x real time on a 1.5 GHz quad-core)
@@ -33,7 +35,10 @@ Spore: https://spore.customer0.dev/apps/acoyfellow/s0-voice/
 - Pure src/domain/ (zero node: imports): parseBlob, synthesizeIds, streamIds, textToIds, verifyCartridge, planVoice, idsFromIpa, englishToIpa, createAckBank, createAudioPacketQueue.
 - Ack bank (src/domain/ack-bank.mjs): createAckBank(synthFn) pre-synthesizes 5 reflex acks at boot (got_it, checking, one_second, on_it, done); getAck(key) is a cached Map lookup, 0 synth calls, < 1 ms — instant S0 ack that masks S2 cloud latency.
 - Barge-in (src/domain/barge-in.mjs): createAudioPacketQueue({ maxPackets, sampleRate }) tracks played samples; interrupt(360) drops every unplayed queued packet and fades the active packet linearly 1.0 -> 0.0 over 360 samples (15 ms @ 24 kHz), zero click.
-- Offline G2P: 2,290-word CMUdict lexicon + spelling rules (numbers, letter names, suffix stress) -> espeak en-us IPA. No espeak, no WASM, no network.
+- Offline G2P: a lexicon of common words plus a 37 KB letter-to-sound tree, both distilled from CMUdict -> espeak en-us IPA. No espeak, no WASM, no network.
+- Text normalization: 911, phone numbers, $5.99, 10:30 p.m., 5 mg, 98.6°F, July 4, 2026, Dr. Smith, initialisms, curly quotes.
+- speakStream(weights, text, phonemeConfig, { rate }): any length of text, one sentence at a time, with { start, end, from, to } word timings for read-along. rate 0.25-4, pitch unchanged.
+- createFinish({ gain, warmth }): loudness for phone speakers with a soft limiter, optional warmer tone.
 - Multi-voice cartridge registry with SHA-256 integrity verification. Bundled: en-hfc-26k (53,254 B, 26,515 stored numbers, 24 kHz mono Float32).
 - Phoneme ids are unpadded BOS..EOS: no Piper interleaved PAD (0) tokens; diphthongs (aɪ aʊ ɔɪ eɪ oʊ) map to single tokens.
 - Streaming: streamIds(weights, ids, { firstChunkFrames: 4 }) yields 768 samples (~32 ms of audio) first.
@@ -42,7 +47,9 @@ Spore: https://spore.customer0.dev/apps/acoyfellow/s0-voice/
 GET  /                                        interactive demo (silent by default)
 GET  /llms.txt                                this file
 GET  /status.json                             honest proven vs not-proven claims
-GET  /favicon.svg
+GET  /s0-voice.js                              self-contained ES module: speak(), stop(), and the whole library
+GET  /manifest.webmanifest, /sw.js            installable offline app; accepts text shared from other apps
+GET  /favicon.svg, /icon-192.png, /icon-512.png
 GET  /cartridges/en-hfc-26k/meta.json
 GET  /cartridges/en-hfc-26k/tiny_f16.bin      the 53 KB cartridge (x-s0-sha256 header)
 POST /api/plan        { text, voice?, language?, cached?, quality? } -> S0/S1/S2 plan
@@ -56,7 +63,7 @@ POST /mcp             JSON-RPC 2.0: initialize, tools/list, tools/call
 - s0_voice_synth_stats   run real synthesis and return measured first-chunk latency, samples, duration, peak
 
 ## Library
-import { parseBlob, textToIds, streamIds, verifyCartridge, planVoice } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
+import { speak, stop, weights, phonemeConfig, speakStream, verifyCartridge, planVoice } from "https://s0-voice.customer0.dev/s0-voice.js";
 
 ## CLI
 node bin/s0-voice.mjs "Build passed." --out build.wav
@@ -78,6 +85,11 @@ const CORS = {
 
 export default {
   async fetch(request) {
+    // HEAD is GET without the body (link checkers, uptime monitors)
+    if (request.method === "HEAD") {
+      const res = await this.fetch(new Request(request.url, { headers: request.headers }));
+      return new Response(null, { status: res.status, headers: res.headers });
+    }
     const url = new URL(request.url);
     const p = url.pathname;
     const method = request.method;
@@ -85,7 +97,20 @@ export default {
     if (method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (p === "/" && method === "GET") {
-      return new Response(LANDING_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(LANDING_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+    }
+    if (p === "/s0-voice.js" && method === "GET") {
+      return new Response(LIB_JS, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=3600", ...CORS } });
+    }
+    if (p === "/manifest.webmanifest" && method === "GET") {
+      return new Response(MANIFEST, { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-cache" } });
+    }
+    if (p === "/sw.js" && method === "GET") {
+      return new Response(SW_JS, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" } });
+    }
+    const iconSize = /^\/icon-(192|512)\.png$/.exec(p);
+    if (iconSize && method === "GET") {
+      return new Response(decodeBase64(ICONS[iconSize[1]]), { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } });
     }
     if (p === "/favicon.svg") {
       return new Response(MARK_SVG, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
@@ -147,6 +172,11 @@ export default {
         return jsonRes({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error: body must be JSON" } }, 400, CORS);
       }
       const id = rpc.id ?? null;
+      // notifications (no id, for example notifications/initialized) get no JSON-RPC reply
+      if (rpc.id === undefined && typeof rpc.method === "string" && rpc.method.startsWith("notifications/")) {
+        return new Response(null, { status: 202, headers: CORS });
+      }
+      if (rpc.method === "ping") return jsonRes({ jsonrpc: "2.0", id, result: {} }, 200, CORS);
       try {
         if (rpc.method === "initialize") {
           return jsonRes({

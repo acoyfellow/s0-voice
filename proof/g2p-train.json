@@ -1,0 +1,16 @@
+{
+  "schema": "s0-voice.g2p-train.v1",
+  "source": "CMUdict",
+  "sourceSha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+  "split": "sha1(word)[0] < 26 held out (~10%); the shipped tree never saw these words",
+  "trainWords": 105354,
+  "heldOut": {
+    "words": 12113,
+    "wordExactPct": 51.72,
+    "wordIgnoringStressPct": 55.97,
+    "phoneErrorPct": 10.63
+  },
+  "treeBytes": 36978,
+  "exceptions": 2768,
+  "moduleBytes": 99493
+}

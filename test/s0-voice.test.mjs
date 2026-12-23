@@ -222,7 +222,7 @@ test("S0 / S1 / S2 routing contract", () => {
   assert.equal(estimateS2CostUsd(1000), 15);
 });
 
-test("offline G2P: 2,290-word lexicon + rules cover arbitrary English and numbers", () => {
+test("offline G2P: lexicon + letter-to-sound tree cover arbitrary English and numbers", () => {
   assert.ok(LEXICON_SIZE >= 2000, `expected a 2,000+ word lexicon, got ${LEXICON_SIZE}`);
   assert.equal(wordToIpa("hello"), "həlˈoʊ");
   assert.equal(wordToIpa("zephyr"), "zˈɛfɚ");
@@ -265,8 +265,8 @@ test("Worker: GET / is the self-contained obsidian demo, silent by default", asy
   assert.match(html, /Paper Mono/);
   assert.match(html, /data:font\/woff2;base64,/);
   assert.match(html, /s0-voice/);
-  assert.match(html, /Speak · S0 · 53 KB/);
-  assert.match(html, /spore\.customer0\.dev\/apps\/acoyfellow\/s0-voice/);
+  assert.match(html, /<button id="speakBtn"[^>]*>Speak<\/button>/);
+  assert.match(html, /spore\.customer0\.dev\/acoyfellow\/s0-voice/);
   assert.match(html, /github\.com\/acoyfellow\/s0-voice/);
   assert.ok(!html.includes("__MODEL_B64__"), "no unresolved template placeholders");
   assert.ok(!/autoplay/i.test(html), "demo must not autoplay audio");
@@ -500,22 +500,21 @@ test("targets/arm64-linux: C runtime sources + measured hardware receipt", () =>
   assert.ok(!/R36S/.test(JSON.stringify(r)), "receipt is framed as constrained Linux ARM64, not gadget hardware");
 });
 
-test("landing page is product-shaped: WHY / WHEN / HOW, zero registry installs, download .wav", async () => {
+test("landing page: reader first, then who it is for, tests, and how to use it; zero registry installs", async () => {
   const res = await worker.fetch(new Request(`${BASE}/`));
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /Why it exists/);
+  assert.match(html, /Who it is for/);
   assert.match(html, /When to escalate to S2/);
-  assert.match(html, /Four ways to run it/);
-  assert.match(html, /Fifty-three kilobytes/);
+  assert.match(html, /Use it in your app/);
+  assert.match(html, /53 KB/);
   assert.match(html, /Competitive audit/);
   assert.match(html, /bin\/s0-voice\.mjs/);
   assert.match(html, /https:\/\/s0-voice\.customer0\.dev\/mcp/);
   assert.match(html, /targets\/arm64-linux/);
   assert.match(html, /Cortex-A35, 30 KB arena/);
-  assert.match(html, /Download \.wav/);
-  assert.match(html, /textToIds/);
-  assert.match(html, /offline G2P/);
+  assert.match(html, /Save audio/);
+  assert.match(html, /\/s0-voice\.js/);
   assert.ok(!/\bnpm\b/.test(html), "no npm reference in the landing page");
   assert.ok(!/\bnpx\b/.test(html), "no npx reference in the landing page");
   assert.ok(!/R36S/.test(html), "no gadget framing in the landing page");

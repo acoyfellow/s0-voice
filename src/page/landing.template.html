@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0a">
-<title>s0-voice · 53 KB zero-GPU edge TTS</title>
-<meta name="description" content="Fifty-three kilobytes. Six milliseconds. Zero dollars. Offline English TTS for browsers, CLIs, Cloudflare Workers, and constrained ARM64.">
+<title>s0-voice · a voice that works offline</title>
+<meta name="description" content="Type or paste anything and hear it read aloud, word by word. The whole voice is 53 KB, runs on your own device, and keeps working with no signal, account, or cost.">
 <link rel="canonical" href="https://s0-voice.customer0.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:title" content="s0-voice · a voice that works offline">
+<meta property="og:description" content="A 53 KB voice that reads anything aloud on your own device. No signal, account, or cost.">
 <style>
   @font-face {
     font-family: "Paper Mono";
@@ -20,8 +24,8 @@
     --bg: #0a0a0a;
     --surface: #111111;
     --ink: #f4f4f2;
-    --dim: #9a9a95;
-    --faint: #5e5e5a;
+    --dim: #b0b0aa;
+    --faint: #8f8f89;
     --line: #222220;
     --line-strong: #363633;
     --field: #38bdf8;
@@ -36,7 +40,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 15px/1.65 var(--sans);
+    font: 16px/1.65 var(--sans);
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
   }
@@ -64,7 +68,7 @@
     letter-spacing: -0.03em;
     font-weight: 600;
     margin: 0 0 18px;
-    max-width: 19ch;
+    max-width: 21ch; text-wrap: balance;
   }
   .lead { font-size: 16.5px; line-height: 1.6; color: var(--dim); max-width: 60ch; margin: 0; }
   .lead strong { color: var(--ink); font-weight: 500; }
@@ -75,19 +79,45 @@
   .sub { color: var(--dim); font-size: 14px; margin: 0 0 22px; max-width: 64ch; }
 
   /* Live instrument — single clean block, no nested cards */
-  .instrument {
-    margin-top: 32px;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: 14px;
+  .reader { margin-top: 32px; display: grid; gap: 14px; }
+  .reader label, .field-label { font-size: 15px; color: var(--ink); }
+  textarea {
+    width: 100%; min-height: 148px; resize: vertical; display: block;
+    font: 400 20px/1.55 var(--sans); padding: 16px 18px;
+    border: 1px solid #6f6f6a; border-radius: 6px; background: var(--surface); color: var(--ink);
   }
+  /* read-along: same box and type as the textarea, so the words do not move when speech starts */
+  .along {
+    min-height: 148px; font: 400 20px/1.55 var(--sans); padding: 16px 18px; white-space: pre-wrap; overflow-wrap: break-word;
+    border: 1px solid var(--field); border-radius: 6px; background: var(--surface); color: var(--ink); max-height: 60vh; overflow-y: auto;
+  }
+  .along mark { background: var(--field); color: #0a0a0a; border-radius: 3px; box-shadow: 0 0 0 2px var(--field); }
+  .controls { display: flex; gap: 12px 24px; flex-wrap: wrap; align-items: center; }
+  .controls button, .controls select { min-height: 48px; font: 500 16px/1.2 var(--sans); padding: 12px 20px; }
+  #speakBtn { min-width: 148px; }
+  .controls .field { display: inline-flex; align-items: center; gap: 10px; }
+  input[type="range"] { width: 150px; height: 32px; accent-color: var(--field); }
+  .samples { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .samples button { min-height: 44px; font: 500 14px/1.2 var(--sans); padding: 10px 14px; border-color: #6f6f6a; }
+  .state { font-size: 15px; color: var(--dim); margin: 0; min-height: 1.6em; }
+  .instrument { display: grid; gap: 14px; padding-top: 14px; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--dim); font-size: 15px; }
+  summary::before { content: "+"; font-family: var(--mono); width: 1.4em; }
+  details[open] summary::before { content: "\2212"; }
+  :focus-visible { outline: 3px solid var(--field); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 12px; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 4px; z-index: 2; }
+  .cols2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .cols2 h3, .cols3 h3 { font: 500 16px/1.3 var(--sans); color: var(--ink); margin: 0 0 6px; text-transform: none; letter-spacing: 0; }
+  .cols2 p { font-size: 15px; color: var(--dim); margin: 0; }
+  @media (prefers-contrast: more) { :root { --dim: #e6e6e2; --faint: #d0d0cb; --line: #8a8a85; --line-strong: #b5b5b0; } }
   .inst-status {
     display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
     font: 12px/1.4 var(--mono); color: var(--faint);
   }
   .inst-status span { color: var(--dim); }
-  input[type="text"], select, button {
+  select, button {
     font: 500 13px/1.2 var(--mono);
     padding: 10px 12px;
     border-radius: 4px;
@@ -95,8 +125,6 @@
     background: var(--surface);
     color: var(--ink);
   }
-  input[type="text"] { width: 100%; font-family: var(--sans); font-size: 15px; padding: 12px 14px; background: var(--bg); }
-  input[type="text"]:focus, select:focus { outline: none; border-color: var(--field); }
   button { cursor: pointer; background: transparent; }
   button:hover { border-color: var(--field); color: var(--field); }
   button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -126,7 +154,7 @@
   .examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .ex { min-width: 0; }
   .ex-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .ex h4 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0; }
+  .ex h3 { font: 500 13px/1.3 var(--mono); color: var(--ink); margin: 0; text-transform: none; letter-spacing: 0; }
   .copy-btn { font: 500 11px/1 var(--mono); padding: 5px 9px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--dim); cursor: pointer; }
   .copy-btn:hover { border-color: var(--field); color: var(--field); }
   .copy-btn.copied { border-color: var(--good); color: var(--good); }
@@ -175,107 +203,115 @@
   footer a:hover { color: var(--field); }
 
   @media (max-width: 720px) {
-    .cols3 { grid-template-columns: 1fr; }
+    .cols3, .cols2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#textInput">Skip to the reader</a>
 <div class="wrap">
-  <nav>
+  <nav aria-label="Site">
     <a class="brand" href="/">__MARK_SVG__<span>s0-voice</span></a>
     <div class="links">
-      <a href="#audit">audit</a>
-      <a href="/eval.json">eval.json</a>
-      <a href="/status.json">status.json</a>
-      <a href="/llms.txt">llms.txt</a>
-      <a href="https://github.com/acoyfellow/s0-voice">github</a>
-      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">spore</a>
+      <a href="#audit">Tests</a>
+      <a href="#build">Use it in your app</a>
+      <a href="https://github.com/acoyfellow/s0-voice">GitHub</a>
+      <a href="https://spore.customer0.dev/acoyfellow/s0-voice">Spore</a>
     </div>
   </nav>
 
+  <main>
   <header class="hero">
-    <div class="kicker">System 0 Voice · 53,254 B cartridge · SHA-256 verified · $0</div>
-    <h1>Fifty-three kilobytes. Six milliseconds. Zero dollars.</h1>
+    <h1>Hear anything read aloud, with no signal at all.</h1>
     <p class="lead">
-      Cloud TTS charges 400 ms and a GPU bill to say &ldquo;Build passed.&rdquo; <strong>s0-voice</strong> turns short English reflex speech into a local function call &mdash; offline in the browser, terminal, Cloudflare Worker, or a 30 KB ARM64 C arena &mdash; and escalates to cloud neural TTS only when you actually need it.
+      The whole voice is 53 KB and runs on your own device. What you type never leaves this page, and there is no account and nothing to pay.
     </p>
 
-    <div class="instrument">
-      <div class="inst-status">
-        <div><span id="loadBadge">loading…</span> &middot; <span id="lexBadge">offline G2P</span> &middot; silent until you click Speak</div>
-        <div id="metaBadge">en-hfc-26k</div>
+    <div class="reader">
+      <label for="textInput">Type or paste something to hear</label>
+      <textarea id="textInput" autocapitalize="sentences" spellcheck="true">Once upon a time, a small rabbit found a lantern in the forest. It was 9:30 at night, and the moon was bright.</textarea>
+      <div id="along" class="along" aria-hidden="true" hidden></div>
+
+      <div class="controls">
+        <button id="speakBtn" class="primary" type="button">Speak</button>
+        <span class="field"><label for="rate">Speed</label><input id="rate" type="range" min="0.5" max="2" step="0.1" value="1"><output id="rateOut" for="rate">1&times;</output></span>
+        <span class="field"><label for="tone">Tone</label><select id="tone"><option value="0">Clear</option><option value="1">Warm</option></select></span>
+        <button id="wavBtn" type="button">Save audio</button>
+        <button id="installBtn" type="button" hidden>Install app</button>
+      </div>
+      <p id="state" class="state" role="status"></p>
+
+      <div class="samples" role="group" aria-label="Examples">
+        <span class="field-label">Try:</span>
+        <button type="button" data-say="Once upon a time, a small rabbit found a lantern in the forest. It was 9:30 at night, and the moon was bright.">A story</button>
+        <button type="button" data-say="Take 5 mg after breakfast. Your next visit is with Dr. Smith on July 4 at 10:30 a.m.">A medicine label</button>
+        <button type="button" data-say="Call 911. Stay calm and stay with her. Is she breathing?">An emergency</button>
+        <button type="button" data-say="Build passed. Approval needed. Two alerts fired.">An alert from your tools</button>
       </div>
 
-      <input id="textInput" type="text" value="Build passed. Approval needed. Two alerts fired." aria-label="Text to synthesize">
-
-      <div class="row">
-        <button id="speakBtn" class="primary">Speak · S0 · 53 KB</button>
-        <button id="wavBtn">Download .wav</button>
-        <button id="verifyBtn">Verify SHA-256</button>
-        <select id="routeSel" aria-label="Routing mode">
-          <option value="s0">route: S0 local</option>
-          <option value="s1">route: S1 cached</option>
-          <option value="s2">route: S2 neural</option>
-        </select>
-        <button id="planBtn">Plan route</button>
-      </div>
-
-      <div class="metrics-line">
-        <div>first chunk<b id="kFirst">&mdash;</b></div>
-        <div>full synth<b id="kSynth">&mdash;</b></div>
-        <div>audio<b id="kDur">24 kHz</b></div>
-        <div>cost<b id="kCost">$0</b></div>
-      </div>
-
-      <canvas id="wave" width="816" height="64"></canvas>
-      <pre id="planOut" class="plan">S0 = 53 KB local cartridge · S1 = cached clip · S2 = cloud neural fallback.</pre>
+      <details>
+        <summary>See what the voice is doing</summary>
+        <div class="instrument">
+          <div class="metrics-line">
+            <div>press to first audio<b id="kFirst">&mdash;</b></div>
+            <div>audio<b id="kDur">&mdash;</b></div>
+            <div>cartridge<b id="loadBadge">&mdash;</b></div>
+          </div>
+          <canvas id="wave" width="816" height="64" role="img" aria-label="Waveform of the last speech"></canvas>
+          <div class="row">
+            <button id="verifyBtn" type="button">Verify SHA-256</button>
+            <button id="planBtn" type="button">Plan S0 / S1 / S2 route</button>
+          </div>
+          <pre id="planOut" class="plan" tabindex="0" aria-label="Details">Press Speak to see the sounds it says.</pre>
+        </div>
+      </details>
     </div>
   </header>
 
   <section>
-    <h2>Why it exists</h2>
-    <p class="sub">Most agent speech is short, repetitive status readout. Paying a cloud GPU for &ldquo;Approval needed&rdquo; is like renting a freight train to mail a postcard.</p>
-    <div class="cols3">
+    <h2>Who it is for</h2>
+    <div class="cols2">
       <div>
-        <div class="num">01 / LATENCY</div>
-        <h4>6 ms, not 400 ms</h4>
-        <p>No network hop, no cold model download, no queue. The 53 KB cartridge streams its first 4 frames (768 samples) in single-digit milliseconds.</p>
+        <h3>People who listen instead of read</h3>
+        <p>On Android, install it and share text from any app to have it read. Each word lights up as it is spoken, and it slows to half speed without changing pitch.</p>
       </div>
       <div>
-        <div class="num">02 / COST</div>
-        <h4>$0 marginal, no key</h4>
-        <p>S0 synthesis is arithmetic over 26,515 stored numbers. One million 32-character agent alerts cost $0 here versus $480&ndash;$1,280 on cloud S2 APIs.</p>
+        <h3>Children learning to read</h3>
+        <p>A patient voice that follows along word by word. It works in a classroom with no internet and never runs out of credits.</p>
       </div>
       <div>
-        <div class="num">03 / FOOTPRINT</div>
-        <h4>Runs anywhere offline</h4>
-        <p>Pure JS in browsers and Workers (zero <code>node:</code> imports), or a 91 KB static ARM64 C binary using a 30 KB RAM arena at 12.7&times; real time.</p>
+        <h3>Tools that must keep talking</h3>
+        <p>It reads doses, times, phone numbers and 911 the way a person would say them. It is not a certified medical or emergency device.</p>
+      </div>
+      <div>
+        <h3>Developers</h3>
+        <p>Say &ldquo;Build passed&rdquo; locally for nothing, and save cloud voices for long narration. It runs in browsers, Workers, a command line, and 30 KB of RAM on ARM64.</p>
       </div>
     </div>
   </section>
 
 __EVAL_AUDIT_HTML__
 
-  <section>
-    <h2>Four ways to run it</h2>
-    <p class="sub">Distributed directly from GitHub and canonical Spore. No package registry, no namespace squatting, no install step.</p>
+  <section id="build">
+    <h2>Use it in your app</h2>
+    <p class="sub">MIT licensed, no dependencies. Take it from GitHub or Spore; there is no package to install.</p>
     <div class="examples">
       <div class="ex">
         <div class="ex-head">
-          <h4>1 · Browser / Worker (pure ESM)</h4>
+          <h3>1 · Browser: one file, voice included</h3>
           <button class="copy-btn" type="button" data-copy>Copy</button>
         </div>
-        <pre data-lang="js">// self-contained: 53 KB cartridge, zero node: imports
-import { textToIds, streamIds, parseBlob } from "https://spore.customer0.dev/acoyfellow/s0-voice/src/domain/index.js";
+        <pre data-lang="js">// save s0-voice.js next to your page and it works offline
+import { speak, stop } from "https://s0-voice.customer0.dev/s0-voice.js";
 
-const { ipa, ids } = textToIds("Build passed.", phonemeConfig);
-for (const chunk of streamIds(parseBlob(bytes), ids, { firstChunkFrames: 4 })) {
-  play(chunk); // 24 kHz mono Float32
-}</pre>
+button.onclick = () => speak("Build passed.", {
+  rate: 1,
+  onWord: (w) => highlight(w) // { start, end } in your text, null when done
+});</pre>
       </div>
       <div class="ex">
         <div class="ex-head">
-          <h4>2 · Local CLI / agent hook</h4>
+          <h3>2 · Local CLI / agent hook</h3>
           <button class="copy-btn" type="button" data-copy>Copy</button>
         </div>
         <pre data-lang="sh"># zero dependencies, silent by default -> 24 kHz WAV
@@ -287,7 +323,7 @@ echo "Approval needed." | node s0-voice/bin/s0-voice.mjs | aplay -f S16_LE -r 24
       </div>
       <div class="ex">
         <div class="ex-head">
-          <h4>3 · Agent MCP (/mcp)</h4>
+          <h3>3 · Agent MCP (/mcp)</h3>
           <button class="copy-btn" type="button" data-copy>Copy</button>
         </div>
         <pre data-lang="sh"># JSON-RPC 2.0: s0_voice_list · verify · plan · synth_stats
@@ -305,7 +341,7 @@ curl -s https://s0-voice.customer0.dev/mcp \
       </div>
       <div class="ex">
         <div class="ex-head">
-          <h4>4 · Constrained Linux ARM64 (30 KB arena)</h4>
+          <h3>4 · Constrained Linux ARM64 (30 KB arena)</h3>
           <button class="copy-btn" type="button" data-copy>Copy</button>
         </div>
         <pre data-lang="sh"># dependency-free C runtime, 12.7x RT on 1.5 GHz Cortex-A35
@@ -319,11 +355,12 @@ zig cc -target aarch64-linux-musl -O3 -static -s \
     </div>
 
     <div class="cta" style="margin-top:28px">
-      <a href="https://spore.customer0.dev/apps/acoyfellow/s0-voice/">__SPORE_SVG__<span>Open on Spore</span></a>
+      <a href="https://spore.customer0.dev/acoyfellow/s0-voice">__SPORE_SVG__<span>Open on Spore</span></a>
       <a href="https://github.com/acoyfellow/s0-voice">__GITHUB_SVG__<span>acoyfellow/s0-voice</span></a>
     </div>
   </section>
 
+  </main>
   <footer>
     <span>s0-voice · MIT · sanoTTS en-hfc-26k by Ampixa Labs</span>
     <span><a href="/eval.json">eval.json</a> · <a href="/status.json">status.json</a> · <a href="/llms.txt">llms.txt</a></span>
@@ -348,187 +385,143 @@ zig cc -target aarch64-linux-musl -O3 -static -s \
 
   const V = globalThis.S0Voice;
   const $ = (id) => document.getElementById(id);
-  const textInput = $("textInput"), speakBtn = $("speakBtn"), wavBtn = $("wavBtn"), verifyBtn = $("verifyBtn"),
-        planBtn = $("planBtn"), routeSel = $("routeSel"), planOut = $("planOut"),
-        metaBadge = $("metaBadge"), loadBadge = $("loadBadge"), lexBadge = $("lexBadge"), canvas = $("wave");
-  const ctx2d = canvas.getContext("2d");
-
+  const input = $("textInput"), along = $("along"), speakBtn = $("speakBtn"), rate = $("rate"), tone = $("tone"), state = $("state"), planOut = $("planOut");
   const bin = decodeB64(MODEL_B64);
   const weights = V.parseBlob(bin);
-  loadBadge.textContent = bin.length.toLocaleString() + " B cartridge parsed";
-  if (typeof V.LEXICON_SIZE === "number") lexBadge.textContent = "offline G2P · " + V.LEXICON_SIZE.toLocaleString() + " words";
-  $("kDur").textContent = "24 kHz";
+  const player = V.createPlayer({ weights, config: CFG });
+  $("loadBadge").textContent = bin.length.toLocaleString() + " B";
+
+  const say = (msg) => { state.textContent = msg; };
+  let ready = "Ready.";
+  say(ready);
+
+  // text shared from another app, or linked with ?text=. Filled in, never spoken without a press.
+  const q = new URLSearchParams(location.search);
+  const shared = [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n");
+  if (shared) { input.value = shared; ready = "Your shared text is ready. Press Speak."; say(ready); }
+
+  // run the voice once, silently, so the first press is not the slow one
+  (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => { for (const _ of V.speakStream(weights, "Hello.", CFG)); });
 
   function drawWave(samples) {
-    const W = canvas.width, H = canvas.height;
-    ctx2d.clearRect(0, 0, W, H);
-    ctx2d.fillStyle = "#38bdf8";
-    const step = Math.max(1, Math.floor(samples.length / W));
+    const canvas = $("wave"), c = canvas.getContext("2d"), W = canvas.width, H = canvas.height, step = Math.max(1, Math.floor(samples.length / W));
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = "#38bdf8";
     for (let x = 0; x < W; x++) {
-      const start = x * step;
-      let mn = 1, mx = -1;
-      for (let i = 0; i < step && start + i < samples.length; i++) {
-        const v = samples[start + i];
-        if (v < mn) mn = v; if (v > mx) mx = v;
-      }
-      if (mx < mn) continue;
-      const y1 = (1 - mx) * (H * 0.45) + H * 0.05;
-      const y2 = (1 - mn) * (H * 0.45) + H * 0.05;
-      ctx2d.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+      let peak = 0;
+      for (let i = x * step; i < (x + 1) * step && i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+      c.fillRect(x, H / 2 - peak * H * 0.48, 1, Math.max(1, peak * H * 0.96));
     }
   }
 
-  // 24 kHz S16_LE mono WAV, built in the page from the synthesized Float32 samples.
-  function encodeWav(samples) {
-    const dataBytes = samples.length * 2;
-    const buf = new ArrayBuffer(44 + dataBytes);
-    const dv = new DataView(buf);
-    const w = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
-    w(0, "RIFF"); dv.setUint32(4, 36 + dataBytes, true); w(8, "WAVE");
-    w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-    dv.setUint32(24, 24000, true); dv.setUint32(28, 48000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-    w(36, "data"); dv.setUint32(40, dataBytes, true);
-    for (let i = 0; i < samples.length; i++) {
-      const v = Math.max(-1, Math.min(1, samples[i]));
-      dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
-    }
-    return new Blob([buf], { type: "audio/wav" });
-  }
-
-  let audioCtx = null, warmed = false, lastSamples = null;
-  function ensureAudio() {
-    if (!audioCtx) {
-      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); }
-      catch (_) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }
-  function toBuffer(ac, chunk) {
-    if (ac.sampleRate === 24000) {
-      const buf = ac.createBuffer(1, chunk.length, 24000);
-      buf.copyToChannel(chunk, 0);
-      return buf;
-    }
-    const ratio = ac.sampleRate / 24000;
-    const n = Math.max(1, Math.round(chunk.length * ratio));
+  function render(text) {
+    const finish = V.createFinish({ warmth: +tone.value }), parts = [];
+    let n = 0;
+    for (const p of V.speakStream(weights, text, CFG, { rate: +rate.value })) { const f = finish(p.samples); parts.push(f); n += f.length; }
     const out = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const p = i / ratio, i0 = Math.floor(p), i1 = Math.min(chunk.length - 1, i0 + 1), f = p - i0;
-      out[i] = chunk[i0] * (1 - f) + chunk[i1] * f;
-    }
-    const buf = ac.createBuffer(1, n, ac.sampleRate);
-    buf.copyToChannel(out, 0);
-    return buf;
-  }
-
-  function synthesize(text) {
-    const { ipa, ids } = V.textToIds(text, CFG);
-    if (!V.checkIds(ids).ok) throw new Error("bad phoneme ids");
-    // warm the JIT silently (no audio), so the measured first chunk is the warm number
-    if (!warmed) { for (const _c of V.streamIds(weights, ids)) { /* silent */ } warmed = true; }
-    const t0 = performance.now();
-    const it = V.streamIds(weights, ids, { firstChunkFrames: 4, chunkFrames: 128 });
-    const chunks = [];
-    let firstMs = null, total = 0;
-    for (const chunk of it) {
-      if (firstMs === null) firstMs = performance.now() - t0;
-      chunks.push(chunk); total += chunk.length;
-    }
-    const synthMs = performance.now() - t0;
-    const merged = new Float32Array(total);
     let o = 0;
-    for (const c of chunks) { merged.set(c, o); o += c.length; }
-    return { ipa, ids, chunks, firstMs, synthMs, total, merged };
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
   }
 
-  speakBtn.addEventListener("click", function () {
-    const text = textInput.value.trim() || "Build passed.";
-    speakBtn.disabled = true;
-    metaBadge.textContent = "synthesizing locally…";
+  // 24 kHz 16-bit mono WAV
+  function encodeWav(samples) {
+    const dv = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const w = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+    w(0, "RIFF"); dv.setUint32(4, 36 + samples.length * 2, true); w(8, "WAVEfmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 24000, true); dv.setUint32(28, 48000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    w(36, "data"); dv.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) dv.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767), true);
+    return new Blob([dv.buffer], { type: "audio/wav" });
+  }
+
+  function showWord(text, word) {
+    along.textContent = text.slice(0, word.start);
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(word.start, word.end);
+    along.append(mark, text.slice(word.end));
+    const top = mark.offsetTop - along.offsetTop;
+    if (top < along.scrollTop || top + mark.offsetHeight > along.scrollTop + along.clientHeight) along.scrollTop = top - along.clientHeight / 3;
+  }
+
+  async function speak() {
+    const text = input.value;
+    if (!text.trim()) { say("Type something first."); input.focus(); return; }
+    say("");
+    const height = input.offsetHeight + "px";
+    speakBtn.textContent = "Stop";
+    along.textContent = text;
+    along.style.minHeight = height;
+    along.hidden = false; input.hidden = true;
     try {
-      const r = synthesize(text);
-      const ac = ensureAudio();
-      const startAt = ac.currentTime + 0.03;
-      let played = 0;
-      for (const chunk of r.chunks) {
-        const src = ac.createBufferSource();
-        src.buffer = toBuffer(ac, chunk);
-        src.connect(ac.destination);
-        src.start(startAt + played / 24000);
-        played += chunk.length;
+      const r = await player.speak(text, {
+        rate: +rate.value, warmth: +tone.value,
+        onStart: ({ firstChunkMs }) => { $("kFirst").textContent = firstChunkMs.toFixed(0) + " ms"; },
+        onWord: (w) => { if (w) showWord(text, w); }
+      });
+      const skipped = r.unspoken.length ? "This voice only speaks English, so it skipped: " + r.unspoken.slice(0, 5).join(", ") + (r.unspoken.length > 5 ? "…" : "") : "";
+      say(skipped || (r.completed ? "Finished." : "Stopped."));
+      if (r.completed) {
+        $("kDur").textContent = r.seconds.toFixed(1) + " s";
+        if (text.length < 2000) drawWave(render(text));
+        planOut.textContent = V.prepareSpeech(text, CFG).sentences.map((s) => s.ipa).join("\n");
       }
-      lastSamples = r.merged;
-      drawWave(r.merged);
-      $("kFirst").textContent = r.firstMs.toFixed(1) + " ms";
-      $("kSynth").textContent = r.synthMs.toFixed(1) + " ms";
-      $("kDur").textContent = (r.total / 24000).toFixed(2) + " s";
-      $("kCost").textContent = "$0";
-      metaBadge.textContent = "S0 · " + r.ids.length + " phoneme ids · unpadded";
-      planOut.textContent = "ipa: " + r.ipa + "\nids: [" + r.ids.join(", ") + "]  (no PAD 0 tokens)\n"
-        + r.total + " samples @ 24 kHz = " + (r.total / 24000).toFixed(2) + " s · first 4-frame chunk " + r.firstMs.toFixed(1) + " ms · $0 · no network";
     } catch (err) {
-      metaBadge.textContent = "error: " + err.message;
+      say("The voice could not start: " + err.message);
     } finally {
-      speakBtn.disabled = false;
+      const hadFocus = document.activeElement === speakBtn;
+      along.hidden = true; input.hidden = false;
+      speakBtn.textContent = "Speak";
+      if (hadFocus) speakBtn.focus();
     }
+  }
+
+  const toggle = () => { if (player.speaking) player.stop(); else speak(); };
+  speakBtn.addEventListener("click", toggle);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && player.speaking) player.stop();
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); toggle(); }
+  });
+  rate.addEventListener("input", () => { $("rateOut").textContent = (+rate.value).toFixed(1).replace(".0", "") + "\u00d7"; });
+  document.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", async () => {
+    player.stop();
+    await new Promise((r) => setTimeout(r, 60)); // let the stopped speech put the textarea back
+    input.value = b.dataset.say;
+    speak();
+  }));
+
+  $("wavBtn").addEventListener("click", () => {
+    const text = input.value;
+    if (!text.trim()) { say("Type something first."); return; }
+    const samples = render(text), a = document.createElement("a");
+    a.href = URL.createObjectURL(encodeWav(samples));
+    a.download = "s0-voice.wav";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say("Saved " + (samples.length / 24000).toFixed(1) + " seconds of audio.");
   });
 
-  wavBtn.addEventListener("click", function () {
-    try {
-      const text = textInput.value.trim() || "Build passed.";
-      const samples = lastSamples || synthesize(text).merged;
-      const blob = encodeWav(samples);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "s0-voice.wav";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      metaBadge.textContent = "wav · " + (samples.length / 24000).toFixed(2) + " s · 24 kHz S16_LE mono";
-      planOut.textContent = "wrote s0-voice.wav · " + blob.size + " B · 24 kHz S16_LE mono · " + samples.length + " samples · $0";
-    } catch (err) {
-      metaBadge.textContent = "error: " + err.message;
-    }
+  $("verifyBtn").addEventListener("click", async () => {
+    const v = await V.verifyCartridge({ id: "en-hfc-26k", bytes: bin });
+    $("loadBadge").textContent = v.ok ? v.modelBytes.toLocaleString() + " B · SHA-256 ok" : "SHA-256 FAILED";
+    planOut.textContent = JSON.stringify({ ok: v.ok, id: v.id, modelBytes: v.modelBytes, expectedBytes: MODEL_BYTES, modelSha256: v.modelSha256, expectedSha256: MODEL_SHA256, storedNumbers: v.storedNumbers, errors: v.errors }, null, 2);
+  });
+  $("planBtn").addEventListener("click", () => {
+    const { tiers, ...plan } = V.planVoice({ text: input.value, voice: "en-hfc-26k", language: "en" });
+    planOut.textContent = JSON.stringify(plan, null, 2);
   });
 
-  verifyBtn.addEventListener("click", async function () {
-    verifyBtn.disabled = true;
-    metaBadge.textContent = "verifying…";
-    try {
-      const v = await V.verifyCartridge({ id: "en-hfc-26k", bytes: bin });
-      loadBadge.textContent = v.ok ? (v.modelBytes.toLocaleString() + " B · SHA-256 ok") : "SHA-256 FAILED";
-      planOut.textContent = JSON.stringify({
-        ok: v.ok, id: v.id, modelBytes: v.modelBytes, expectedBytes: MODEL_BYTES,
-        modelSha256: v.modelSha256, expectedSha256: MODEL_SHA256, storedNumbers: v.storedNumbers, errors: v.errors
-      }, null, 2);
-      metaBadge.textContent = v.ok ? "cartridge verified" : "cartridge rejected";
-    } catch (err) {
-      metaBadge.textContent = "error: " + err.message;
-    } finally { verifyBtn.disabled = false; }
-  });
-
-  planBtn.addEventListener("click", function () {
-    const mode = routeSel.value;
-    const plan = V.planVoice({
-      text: textInput.value.trim() || "Build passed.",
-      voice: "en-hfc-26k",
-      language: "en",
-      cached: mode === "s1",
-      quality: mode === "s2" ? "neural" : "fast"
-    });
-    planOut.textContent = JSON.stringify({
-      tier: plan.tier, reason: plan.reason, voice: plan.voice, chars: plan.chars,
-      costUsd: plan.costUsd, gpuRequired: plan.gpuRequired, networkRequired: plan.networkRequired,
-      firstChunkTargetMs: plan.firstChunkTargetMs, offlineCapable: plan.offlineCapable,
-      s2FallbackCostUsd: plan.s2FallbackCostUsd
-    }, null, 2);
-    metaBadge.textContent = "route: " + plan.tier;
-    $("kCost").textContent = "$" + plan.costUsd;
-    $("kCost").className = plan.costUsd > 0 ? "v warn" : "v good";
-  });
+  // ---- offline
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+      if (state.textContent === ready && !shared) { ready = "Ready. Saved on this device, so it works offline."; say(ready); }
+      document.documentElement.dataset.offline = "ready";
+    }).catch(() => { /* not served by the Worker (for example on Spore): the page still speaks, it is just not saved */ });
+  }
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; $("installBtn").hidden = false; });
+  $("installBtn").addEventListener("click", async () => { if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $("installBtn").hidden = true; } });
 
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", async () => {

@@ -440,8 +440,8 @@ const report = {
     honestLimits: [
       "Single English voice (en-hfc-26k): non-English text must escalate to S2.",
       "Compact formant-neural timbre: clearly intelligible for short reflex alerts, not competitive with Kokoro-82M or cloud neural S2 for audiobooks or emotional storytelling.",
-      "2,290-word offline lexicon: common English hits the dictionary directly, while rare proper nouns and CLI acronyms fall back to heuristic spelling rules (measured transparently in lexiconHitRatePct).",
-      "No subjective MOS human listening study yet — acoustic checks measure objective signal integrity (RMS, peak, DC offset, stream exactness, determinism), not human preference ratings."
+      "Offline pronunciation: common words are exact, and every other word goes through a letter-to-sound tree that gets about half of unseen CMUdict words fully right (proof/g2p-train.json). Rare names can sound wrong.",
+      "No human listening study yet. Intelligibility is scored by a speech recognizer (proof/listen.json); acoustic checks measure signal integrity only."
     ]
   },
   competition: COMPETITORS

@@ -1,5 +1,5 @@
 // Pure domain: English text -> sanoTTS phoneme ids in one call.
-// Offline G2P (2,290-word CMUdict lexicon + spelling rules) + longest-match Piper id mapping.
+// Offline G2P (lexicon + letter-to-sound tree distilled from CMUdict) + longest-match Piper id mapping.
 // Zero Node built-ins, zero network, zero WASM: the same code runs in a browser, a Worker
 // isolate, a Node CLI, and the 53 KB cartridge tests.
 

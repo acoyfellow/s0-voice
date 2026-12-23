@@ -1,6 +1,6 @@
 {
   "schema": "s0-voice.eval.v1",
-  "generatedAt": "2026-12-21T14:15:25.264Z",
+  "generatedAt": "2026-12-23T17:57:38.016Z",
   "host": {
     "node": "v22.23.4",
     "platform": "linux",
@@ -10,16 +10,16 @@
     "id": "en-hfc-26k",
     "bytes": 53254,
     "tamperRejected": true,
-    "coldParseMs": 4.113
+    "coldParseMs": 3.813
   },
   "benchmark": {
     "firstChunkWarm25Runs": {
       "frames": 4,
       "samples": 768,
       "audioMs": 32,
-      "p50Ms": 6.65,
-      "p95Ms": 8.47,
-      "maxMs": 11.73
+      "p50Ms": 6.01,
+      "p95Ms": 9.45,
+      "maxMs": 12.75
     },
     "tiers": [
       {
@@ -28,10 +28,10 @@
         "chars": 13,
         "phonemeIds": 15,
         "audioSec": 1.216,
-        "firstChunkP50Ms": 3.65,
-        "fullSynthP50Ms": 14.27,
-        "rtf": 0.0117,
-        "realtimeFactor": 85.2,
+        "firstChunkP50Ms": 3.71,
+        "fullSynthP50Ms": 16.82,
+        "rtf": 0.0138,
+        "realtimeFactor": 72.3,
         "peak": 0.268,
         "rms": 0.0311
       },
@@ -41,10 +41,10 @@
         "chars": 32,
         "phonemeIds": 37,
         "audioSec": 2.283,
-        "firstChunkP50Ms": 6.62,
-        "fullSynthP50Ms": 27.35,
-        "rtf": 0.012,
-        "realtimeFactor": 83.5,
+        "firstChunkP50Ms": 6.25,
+        "fullSynthP50Ms": 30.88,
+        "rtf": 0.0135,
+        "realtimeFactor": 73.9,
         "peak": 0.224,
         "rms": 0.0388
       },
@@ -54,10 +54,10 @@
         "chars": 58,
         "phonemeIds": 63,
         "audioSec": 3.317,
-        "firstChunkP50Ms": 8.18,
-        "fullSynthP50Ms": 35.08,
-        "rtf": 0.0106,
-        "realtimeFactor": 94.6,
+        "firstChunkP50Ms": 9.78,
+        "fullSynthP50Ms": 46.57,
+        "rtf": 0.014,
+        "realtimeFactor": 71.2,
         "peak": 0.219,
         "rms": 0.0387
       },
@@ -65,14 +65,14 @@
         "tier": "paragraph",
         "words": 20,
         "chars": 103,
-        "phonemeIds": 112,
-        "audioSec": 6.101,
-        "firstChunkP50Ms": 14.33,
-        "fullSynthP50Ms": 69.04,
-        "rtf": 0.0113,
-        "realtimeFactor": 88.4,
+        "phonemeIds": 124,
+        "audioSec": 6.304,
+        "firstChunkP50Ms": 17.16,
+        "fullSynthP50Ms": 87.82,
+        "rtf": 0.0139,
+        "realtimeFactor": 71.8,
         "peak": 0.215,
-        "rms": 0.0407
+        "rms": 0.0401
       }
     ],
     "arm64HardwareReceipt": {
@@ -98,11 +98,11 @@
   "eval": {
     "corpusSize": 24,
     "g2p": {
-      "lexiconWords": 2290,
+      "lexiconWords": 5067,
       "totalWordsEvaluated": 87,
-      "lexiconHits": 62,
-      "ruleFallbacks": 25,
-      "lexiconHitRatePct": 71.3,
+      "lexiconHits": 67,
+      "ruleFallbacks": 20,
+      "lexiconHitRatePct": 77,
       "phonemeMapValidityPct": 100,
       "padFreeUtterances": "24/24",
       "bosEosUtterances": "24/24",
@@ -117,16 +117,16 @@
         "alerts_numbers": {
           "utterances": 6,
           "words": 20,
-          "lexHits": 14,
+          "lexHits": 15,
           "passedAllChecks": 6,
-          "lexiconHitRatePct": 70
+          "lexiconHitRatePct": 75
         },
         "dev_jargon": {
           "utterances": 6,
           "words": 21,
-          "lexHits": 9,
+          "lexHits": 13,
           "passedAllChecks": 6,
-          "lexiconHitRatePct": 42.9
+          "lexiconHitRatePct": 61.9
         },
         "general_english": {
           "utterances": 6,
@@ -237,8 +237,8 @@
     "honestLimits": [
       "Single English voice (en-hfc-26k): non-English text must escalate to S2.",
       "Compact formant-neural timbre: clearly intelligible for short reflex alerts, not competitive with Kokoro-82M or cloud neural S2 for audiobooks or emotional storytelling.",
-      "2,290-word offline lexicon: common English hits the dictionary directly, while rare proper nouns and CLI acronyms fall back to heuristic spelling rules (measured transparently in lexiconHitRatePct).",
-      "No subjective MOS human listening study yet — acoustic checks measure objective signal integrity (RMS, peak, DC offset, stream exactness, determinism), not human preference ratings."
+      "Offline pronunciation: common words are exact, and every other word goes through a letter-to-sound tree that gets about half of unseen CMUdict words fully right (proof/g2p-train.json). Rare names can sound wrong.",
+      "No human listening study yet. Intelligibility is scored by a speech recognizer (proof/listen.json); acoustic checks measure signal integrity only."
     ]
   },
   "competition": [
@@ -249,7 +249,7 @@
       "artifactSize": "53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)",
       "sizeMultiplier": "1x",
       "runtime": "Pure JS / Static C (30 KB arena) — no GPU, no WASM",
-      "firstChunkLatency": "6.65 ms Node · <25 ms browser",
+      "firstChunkLatency": "6.01 ms Node · <25 ms browser",
       "offlineWorker": "Yes (Browser, Node, CF Worker, ARM64 Linux)",
       "costPer1MChars": "$0",
       "bestFor": "Short agent reflex & status speech in constrained/offline/edge stacks",

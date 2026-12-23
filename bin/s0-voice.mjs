@@ -8,7 +8,7 @@
 //   node bin/s0-voice.mjs --verify
 //
 // It never opens an audio device: it writes a 24 kHz S16_LE mono WAV to --out (or stdout when
-// piped) using the pure src/domain/ G2P (2,290-word lexicon + spelling rules) and the 53 KB
+// piped) using the pure src/domain/ G2P (lexicon + letter-to-sound tree) and the 53 KB
 // en-hfc-26k cartridge. Pipe it to whatever speaker tool you already have.
 
 import fs from "node:fs";
@@ -16,12 +16,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   parseBlob,
-  synthesizeIds,
-  streamIds,
+  speakStream,
+  createFinish,
+  prepareSpeech,
   verifyCartridge,
   planVoice,
   textToIds,
-  idsFromIpa,
   checkIds,
   hasPadIds,
   listCartridges,
@@ -60,7 +60,9 @@ TEXT / ROUTING
   --list              list registered cartridges and exit
   --words <word>      print the IPA for one word and exit
   --seed <n>          noise seed (default 7)
-  --length-scale <x>  duration scale (default 1.0)
+  --rate <x>          speaking speed, 0.25 to 4 (default 1)
+  --warm              warmer tone
+  --length-scale <x>  duration scale (default 1.0; same as --rate 1/x)
   --help              this text
 
 EXAMPLES
@@ -91,6 +93,7 @@ function parseArgs(argv) {
     words: null,
     seed: 7,
     lengthScale: 1.0,
+    warm: false,
     help: false
   };
   for (let i = 0; i < argv.length; i++) {
@@ -112,6 +115,8 @@ function parseArgs(argv) {
     else if (a === "--list") opts.list = true;
     else if (a === "--words") opts.words = next();
     else if (a === "--seed") opts.seed = Number(next());
+    else if (a === "--rate") opts.lengthScale = 1 / Number(next());
+    else if (a === "--warm") opts.warm = true;
     else if (a === "--length-scale") opts.lengthScale = Number(next());
     else if (a === "--help" || a === "-h") opts.help = true;
     else if (a.startsWith("--")) throw new Error(`unknown option: ${a} (try --help)`);
@@ -228,9 +233,16 @@ async function main() {
     return 0;
   }
 
-  const { ids, ipa } = textToIds(text, cfg);
-  const chk = checkIds(ids);
-  if (!chk.ok) {
+  const speech = prepareSpeech(text, cfg);
+  if (!speech.sentences.length) {
+    process.stderr.write("s0-voice: nothing to say (this voice only speaks English)\n");
+    return 1;
+  }
+  if (speech.unspoken.length) process.stderr.write(`s0-voice: skipped (not English): ${speech.unspoken.join(" ")}\n`);
+  const ids = speech.sentences.flatMap((s) => s.ids), ipa = speech.sentences.map((s) => s.ipa).join(" ");
+  for (const s of speech.sentences) {
+    const chk = checkIds(s.ids);
+    if (chk.ok) continue;
     process.stderr.write(`s0-voice: invalid phoneme ids: ${chk.errors.join("; ")}\n`);
     return 1;
   }
@@ -239,14 +251,13 @@ async function main() {
 
   // First-chunk latency, measured exactly the way the gate measures it (4-frame first chunk).
   const t0 = performance.now();
-  const it = streamIds(weights, ids, { firstChunkFrames: 4, chunkFrames: 128, seed: opts.seed, lengthScale: opts.lengthScale });
-  const first = it.next();
-  const firstChunkMs = performance.now() - t0;
-  const parts = first.done ? [] : [first.value];
-  let total = first.done ? 0 : first.value.length;
-  for (let r = it.next(); !r.done; r = it.next()) {
-    parts.push(r.value);
-    total += r.value.length;
+  const finish = createFinish({ warmth: opts.warm ? 1 : 0 });
+  const parts = [];
+  let total = 0, firstChunkMs = 0;
+  for (const { samples } of speakStream(weights, text, cfg, { seed: opts.seed, rate: 1 / opts.lengthScale })) {
+    if (!parts.length) firstChunkMs = performance.now() - t0;
+    parts.push(finish(samples));
+    total += samples.length;
   }
   const pcm = new Float32Array(total);
   let off = 0;

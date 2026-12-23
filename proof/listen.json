@@ -1,0 +1,345 @@
+{
+  "schema": "s0-voice.listen.v1",
+  "listener": "faster-whisper base.en (int8, CPU)",
+  "before": "602b4f04dd19ff9136e0ea148ed094905ceaca66",
+  "cartridgeSha256": "66976709c89539ae4420beb34b613943cee1fdfbfddc1deb7b7376daa3977b4e",
+  "note": "harvard = 40 standard IEEE Harvard sentences (neutral). everyday = 30 sentences written to exercise known mistakes, so its 'before' score is worse than typical. One speech recognizer, not people.",
+  "sets": {
+    "harvard": {
+      "before": {
+        "werPct": 16.0,
+        "perfect": 12,
+        "sentences": 40,
+        "words": 313,
+        "misheard": [
+          {
+            "text": "The birch canoe slid on the smooth planks.",
+            "heard": "The birch panel slid on the smooth planks."
+          },
+          {
+            "text": "Glue the sheet to the dark blue background.",
+            "heard": "Blue the sheet to the dark blue background."
+          },
+          {
+            "text": "It's easy to tell the depth of a well.",
+            "heard": "It's easy to tell the depth of a wolf."
+          },
+          {
+            "text": "These days a chicken leg is a rare dish.",
+            "heard": "These days a chicken leg is a rardish."
+          },
+          {
+            "text": "Rice is often served in round bowls.",
+            "heard": "Reich is often served in round balls."
+          },
+          {
+            "text": "The hogs were fed chopped corn and garbage.",
+            "heard": "The hogs were fed chopped corn and barbed."
+          },
+          {
+            "text": "A rod is used to catch pink salmon.",
+            "heard": "Arad is used to catch pink zalman."
+          },
+          {
+            "text": "Kick the ball straight and follow through.",
+            "heard": "Pick the ball straight and follow through."
+          },
+          {
+            "text": "Help the woman get back to her feet.",
+            "heard": "Help the woman back back to her feet."
+          },
+          {
+            "text": "A pot of tea helps to pass the evening.",
+            "heard": "A part of T helps to pass the evening."
+          },
+          {
+            "text": "The soft cushion broke the man's fall.",
+            "heard": "The soft tush on broke the man's fault."
+          },
+          {
+            "text": "The salt breeze came across from the sea.",
+            "heard": "The Zolt breeze came across from the sea."
+          },
+          {
+            "text": "The girl at the booth sold fifty bonds.",
+            "heard": "The barrel at the booth sold 50 buns."
+          },
+          {
+            "text": "The small pup gnawed a hole in the sock.",
+            "heard": "The small pup not a hole in the zach."
+          },
+          {
+            "text": "The fish twisted and turned on the bent hook.",
+            "heard": "The fish twisted and turned on the bent hoop."
+          },
+          {
+            "text": "Press the pants and sew a button on the vest.",
+            "heard": "Press the pants and zoom a button on the vest."
+          },
+          {
+            "text": "The swan dive was far short of perfect.",
+            "heard": "This one dive was far short of perfect."
+          },
+          {
+            "text": "The beauty of the view stunned the young boy.",
+            "heard": "The beauty of the views and the young boy."
+          },
+          {
+            "text": "Her purse was full of useless trash.",
+            "heard": "Verpurs was full of useless trash."
+          },
+          {
+            "text": "The colt reared and threw the tall rider.",
+            "heard": "The cold reared and threw the towel ritter."
+          },
+          {
+            "text": "It snowed, rained, and hailed the same morning.",
+            "heard": "Its note, reigned, and hailed the same morning."
+          },
+          {
+            "text": "Read verse out loud for pleasure.",
+            "heard": "Renver's out loud for pleaser."
+          },
+          {
+            "text": "Hoist the load to your left shoulder.",
+            "heard": "Who is the load to your left shutter?"
+          },
+          {
+            "text": "Note closely the size of the gas tank.",
+            "heard": "Note closely the size of the dash tank."
+          },
+          {
+            "text": "Wipe the grease off his dirty face.",
+            "heard": "Like the breeze off his dirty face."
+          },
+          {
+            "text": "Mend the coat before you go out.",
+            "heard": "mend the clip before you go out"
+          },
+          {
+            "text": "The stray cat gave birth to kittens.",
+            "heard": "The Strack had gave birth to kittens."
+          },
+          {
+            "text": "What joy there is in living.",
+            "heard": "What do there is in living?"
+          }
+        ]
+      },
+      "now": {
+        "werPct": 10.9,
+        "perfect": 19,
+        "sentences": 40,
+        "words": 313,
+        "misheard": [
+          {
+            "text": "The birch canoe slid on the smooth planks.",
+            "heard": "The Burke panel slid on the smooth planks."
+          },
+          {
+            "text": "Glue the sheet to the dark blue background.",
+            "heard": "Blue the sheet to the dark blue background."
+          },
+          {
+            "text": "It's easy to tell the depth of a well.",
+            "heard": "It's easy to tell the depth of a wolf."
+          },
+          {
+            "text": "A rod is used to catch pink salmon.",
+            "heard": "Arad is used to catch pink salmon."
+          },
+          {
+            "text": "Kick the ball straight and follow through.",
+            "heard": "Pick the ball straight and follow through."
+          },
+          {
+            "text": "Help the woman get back to her feet.",
+            "heard": "Help the woman back back to her feet."
+          },
+          {
+            "text": "A pot of tea helps to pass the evening.",
+            "heard": "A part of tea helps to pass the evening."
+          },
+          {
+            "text": "The soft cushion broke the man's fall.",
+            "heard": "The soft cushion broke the man's fault."
+          },
+          {
+            "text": "The girl at the booth sold fifty bonds.",
+            "heard": "The barrel at the booth sold 50 buns."
+          },
+          {
+            "text": "The small pup gnawed a hole in the sock.",
+            "heard": "The small pup not a hole in the sock."
+          },
+          {
+            "text": "Press the pants and sew a button on the vest.",
+            "heard": "Press the pants and see a button on the vest."
+          },
+          {
+            "text": "The swan dive was far short of perfect.",
+            "heard": "This one dive was far short of perfect."
+          },
+          {
+            "text": "The beauty of the view stunned the young boy.",
+            "heard": "the beauty of the youth and the young boy."
+          },
+          {
+            "text": "Her purse was full of useless trash.",
+            "heard": "Ferpus was full of useless trash."
+          },
+          {
+            "text": "The colt reared and threw the tall rider.",
+            "heard": "The cold reared and threw the tall writers."
+          },
+          {
+            "text": "It snowed, rained, and hailed the same morning.",
+            "heard": "Its note, reigned, and hailed the same morning."
+          },
+          {
+            "text": "Hoist the load to your left shoulder.",
+            "heard": "voice the load to your left shoulder."
+          },
+          {
+            "text": "Note closely the size of the gas tank.",
+            "heard": "Note closely the size of the dash tank."
+          },
+          {
+            "text": "Wipe the grease off his dirty face.",
+            "heard": "Like the breeze off his dirty face."
+          },
+          {
+            "text": "Mend the coat before you go out.",
+            "heard": "men to cook before you go out."
+          },
+          {
+            "text": "The stray cat gave birth to kittens.",
+            "heard": "The straight hat gave birth to kittens."
+          }
+        ]
+      }
+    },
+    "everyday": {
+      "before": {
+        "werPct": 16.9,
+        "perfect": 10,
+        "sentences": 30,
+        "words": 207,
+        "misheard": [
+          {
+            "text": "Call 911 now. Stay calm and stay with her.",
+            "heard": "Paul 911 now, stay calm and stay with her."
+          },
+          {
+            "text": "Dr. Smith will see you at 10:30.",
+            "heard": "Bride, Smith will see you at 10, 30."
+          },
+          {
+            "text": "Don’t open the door.",
+            "heard": "Don't you open the door?"
+          },
+          {
+            "text": "Your balance is $1,250.",
+            "heard": "Your balance is 1, 250."
+          },
+          {
+            "text": "The battery is at 50%.",
+            "heard": "The battery is at 50."
+          },
+          {
+            "text": "The princess lived in a castle by the ocean.",
+            "heard": "The princess is lived in a pastel by the Aseem. // //"
+          },
+          {
+            "text": "The dinosaur ate a sandwich at sunset.",
+            "heard": "The dinners are ate as sandwich at sunset. // // // // //"
+          },
+          {
+            "text": "Danger. Do not touch the fence.",
+            "heard": "Dana, do not touch the fence."
+          },
+          {
+            "text": "The ambulance is five minutes away.",
+            "heard": "The embolences five minutes away."
+          },
+          {
+            "text": "Turn left at the pharmacy.",
+            "heard": "Turn left at the format key."
+          },
+          {
+            "text": "Your sister called. She’s at the hospital.",
+            "heard": "Your sister called, she asked at the hospital. // //"
+          },
+          {
+            "text": "Build passed. Approval needed.",
+            "heard": "Build past, approval needed."
+          },
+          {
+            "text": "Coffee is ready in five minutes.",
+            "heard": "Poppy is ready in 5 minutes."
+          },
+          {
+            "text": "The elephant and the giraffe are friends.",
+            "heard": "The elephant and the Jurefer friends"
+          },
+          {
+            "text": "It is 98.6°F outside.",
+            "heard": "N is 98, 6F outside."
+          },
+          {
+            "text": "She put the juice in the wagon.",
+            "heard": "She put the juice in the wad on."
+          },
+          {
+            "text": "The surgeon will talk to your family.",
+            "heard": "Visitor John will talk to your family."
+          },
+          {
+            "text": "He hugged his grandmother and said goodnight.",
+            "heard": "He hung his grandmother and said, goodnight."
+          },
+          {
+            "text": "We need 1,000 blankets.",
+            "heard": "We need one, zero blankets."
+          },
+          {
+            "text": "The storm will reach the coast tonight.",
+            "heard": "The storm will reach the coast on it."
+          }
+        ]
+      },
+      "now": {
+        "werPct": 2.9,
+        "perfect": 24,
+        "sentences": 30,
+        "words": 207,
+        "misheard": [
+          {
+            "text": "Call 911 now. Stay calm and stay with her.",
+            "heard": "Paul 911 now. Stay calm and stay with her."
+          },
+          {
+            "text": "Build passed. Approval needed.",
+            "heard": "Build past. Approval needed."
+          },
+          {
+            "text": "Coffee is ready in five minutes.",
+            "heard": "Poppy is ready in 5 minutes."
+          },
+          {
+            "text": "It is 98.6°F outside.",
+            "heard": "and is 98.6 degrees Fahrenheit outside."
+          },
+          {
+            "text": "She put the juice in the wagon.",
+            "heard": "She put the juice in the warden. //"
+          },
+          {
+            "text": "He hugged his grandmother and said goodnight.",
+            "heard": "He hugged his grandmother and said tonight."
+          }
+        ]
+      }
+    }
+  }
+}

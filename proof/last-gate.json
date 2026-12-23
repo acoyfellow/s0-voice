@@ -1,6 +1,6 @@
 {
   "schema": "s0-voice.gate.v1",
-  "generatedAt": "2026-12-21T14:15:21.960Z",
+  "generatedAt": "2026-12-23T17:57:34.169Z",
   "node": "v22.23.4",
   "cartridge": {
     "id": "en-hfc-26k",
@@ -10,7 +10,7 @@
     "storedNumbers": 26515
   },
   "g2p": {
-    "lexiconWords": 2290,
+    "lexiconWords": 5067,
     "sentence": "Build passed. Approval needed. Two alerts fired."
   },
   "synthesis": {
@@ -83,17 +83,17 @@
   "firstChunk": {
     "frames": 4,
     "samples": 768,
-    "msMedianWarm": 10.01,
-    "msMinWarm": 8.53,
-    "msMaxWarm": 14.54,
+    "msMedianWarm": 10.85,
+    "msMinWarm": 9,
+    "msMaxWarm": 13.63,
     "runs": [
-      8.53,
-      9.19,
-      9.92,
-      10.01,
-      10.08,
-      10.32,
-      14.54
+      9,
+      10.45,
+      10.82,
+      10.85,
+      11.2,
+      11.61,
+      13.63
     ]
   },
   "costUsd": 0,

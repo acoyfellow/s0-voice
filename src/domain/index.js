@@ -50,8 +50,14 @@ export {
   checkIds
 } from "./phonemes.js";
 
-// --- offline English G2P: 2,290-word CMUdict lexicon + spelling rules (no espeak, no WASM) ------
-export { LEX, LEXICON, LEXICON_SIZE, wordToIpa, englishToIpa, ipaForText } from "./g2p.js";
+// --- offline English G2P: lexicon + letter-to-sound tree distilled from CMUdict (no espeak, no WASM)
+export { LEX, LEXICON, LEXICON_SIZE, LTS_MODEL, wordToIpa, englishToIpa, ipaForText } from "./g2p.js";
+
+// --- written text -> speakable words: 911, $5.99, 10:30 pm, 5 mg, Dr. Smith, curly quotes -----------
+export { speechTokens, splitSentences } from "./normalize.js";
+
+// --- sentence-by-sentence speech with word timings, speed control, and a loudness finish -----------
+export { prepareSpeech, wordTimings, speakStream, createFinish } from "./speak.js";
 
 // --- English text -> unpadded phoneme ids (G2P + longest-match Piper id map) ---------------------
 export { textToIds } from "./text.js";
