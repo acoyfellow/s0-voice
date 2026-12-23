@@ -268,7 +268,7 @@ const COMPETITORS = [
     name: "s0-voice (en-hfc-26k)",
     tier: "S0 (this repo)",
     provenance: "measured",
-    artifactSize: "53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)",
+    artifactSize: `53.3 KB cartridge (${Math.round(fs.statSync(P("src/generated/s0-voice.js")).size / 1000)} KB JS with pronunciation and player · 91 KB ARM64 ELF)`,
     sizeMultiplier: "1x",
     runtime: "Pure JS / Static C (30 KB arena) — no GPU, no WASM",
     firstChunkLatency: `${round(percentile(firstChunkSamplesMs, 0.5), 2)} ms Node · <25 ms browser`,

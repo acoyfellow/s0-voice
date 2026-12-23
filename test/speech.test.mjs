@@ -100,11 +100,11 @@ test("long text is split into short sentences, so the first sound never waits fo
   assert.ok(parts.every((p) => p.reduce((n, t) => n + (t.say ? t.say.length : 0), 0) <= 30));
   const words = parts.flat().filter((t) => t.say).length;
   assert.equal(words, speechTokens(long).filter((t) => t.say).length, "no word is lost");
-  for (const _ of speakStream(w, "Warm up.", cfg)); // JIT
-  const t0 = performance.now();
-  speakStream(w, long, cfg).next();
-  const ms = performance.now() - t0;
-  assert.ok(ms < 50, `first chunk of 420 words took ${ms.toFixed(1)} ms`);
+  // same method as proof/gate.sh: warm, median of 7
+  const firstMs = () => { const t0 = performance.now(); speakStream(w, long, cfg).next(); return performance.now() - t0; };
+  for (let i = 0; i < 3; i++) firstMs();
+  const ms = Array.from({ length: 7 }, firstMs).sort((a, b) => a - b)[3];
+  assert.ok(ms < 50, `first chunk of 420 words took ${ms.toFixed(1)} ms (median of 7, warm)`);
 });
 
 test("word timings point at the right characters and stay inside the audio", () => {

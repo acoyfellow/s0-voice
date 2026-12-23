@@ -1,6 +1,6 @@
 {
   "schema": "s0-voice.eval.v1",
-  "generatedAt": "2026-12-23T17:57:38.016Z",
+  "generatedAt": "2026-12-23T18:05:23.540Z",
   "host": {
     "node": "v22.23.4",
     "platform": "linux",
@@ -10,16 +10,16 @@
     "id": "en-hfc-26k",
     "bytes": 53254,
     "tamperRejected": true,
-    "coldParseMs": 3.813
+    "coldParseMs": 5.465
   },
   "benchmark": {
     "firstChunkWarm25Runs": {
       "frames": 4,
       "samples": 768,
       "audioMs": 32,
-      "p50Ms": 6.01,
-      "p95Ms": 9.45,
-      "maxMs": 12.75
+      "p50Ms": 8.02,
+      "p95Ms": 10.24,
+      "maxMs": 18.9
     },
     "tiers": [
       {
@@ -28,10 +28,10 @@
         "chars": 13,
         "phonemeIds": 15,
         "audioSec": 1.216,
-        "firstChunkP50Ms": 3.71,
-        "fullSynthP50Ms": 16.82,
-        "rtf": 0.0138,
-        "realtimeFactor": 72.3,
+        "firstChunkP50Ms": 4.24,
+        "fullSynthP50Ms": 18.76,
+        "rtf": 0.0154,
+        "realtimeFactor": 64.8,
         "peak": 0.268,
         "rms": 0.0311
       },
@@ -41,10 +41,10 @@
         "chars": 32,
         "phonemeIds": 37,
         "audioSec": 2.283,
-        "firstChunkP50Ms": 6.25,
-        "fullSynthP50Ms": 30.88,
-        "rtf": 0.0135,
-        "realtimeFactor": 73.9,
+        "firstChunkP50Ms": 7.5,
+        "fullSynthP50Ms": 37.25,
+        "rtf": 0.0163,
+        "realtimeFactor": 61.3,
         "peak": 0.224,
         "rms": 0.0388
       },
@@ -54,10 +54,10 @@
         "chars": 58,
         "phonemeIds": 63,
         "audioSec": 3.317,
-        "firstChunkP50Ms": 9.78,
-        "fullSynthP50Ms": 46.57,
-        "rtf": 0.014,
-        "realtimeFactor": 71.2,
+        "firstChunkP50Ms": 11.33,
+        "fullSynthP50Ms": 51.78,
+        "rtf": 0.0156,
+        "realtimeFactor": 64.1,
         "peak": 0.219,
         "rms": 0.0387
       },
@@ -67,10 +67,10 @@
         "chars": 103,
         "phonemeIds": 124,
         "audioSec": 6.304,
-        "firstChunkP50Ms": 17.16,
-        "fullSynthP50Ms": 87.82,
-        "rtf": 0.0139,
-        "realtimeFactor": 71.8,
+        "firstChunkP50Ms": 20.47,
+        "fullSynthP50Ms": 106.91,
+        "rtf": 0.017,
+        "realtimeFactor": 59,
         "peak": 0.215,
         "rms": 0.0401
       }
@@ -246,10 +246,10 @@
       "name": "s0-voice (en-hfc-26k)",
       "tier": "S0 (this repo)",
       "provenance": "measured",
-      "artifactSize": "53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)",
+      "artifactSize": "53.3 KB cartridge (277 KB JS with pronunciation and player · 91 KB ARM64 ELF)",
       "sizeMultiplier": "1x",
       "runtime": "Pure JS / Static C (30 KB arena) — no GPU, no WASM",
-      "firstChunkLatency": "6.01 ms Node · <25 ms browser",
+      "firstChunkLatency": "8.02 ms Node · <25 ms browser",
       "offlineWorker": "Yes (Browser, Node, CF Worker, ARM64 Linux)",
       "costPer1MChars": "$0",
       "bestFor": "Short agent reflex & status speech in constrained/offline/edge stacks",

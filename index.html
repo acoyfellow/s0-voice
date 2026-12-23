@@ -311,7 +311,7 @@
         <tbody>
           <tr>
       <td class="s0"><strong>s0-voice (en-hfc-26k)</strong><br><span class="tag-m">measured</span></td>
-      <td class="s0">53.3 KB cartridge (~74 KB JS IIFE · 91 KB ARM64 ELF)</td>
+      <td class="s0">53.3 KB cartridge (277 KB JS with pronunciation and player · 91 KB ARM64 ELF)</td>
       <td class="s0">$0</td>
       <td class="s0">Single English voice; compact formant-neural timbre — not for audiobooks or expressive narration</td>
     </tr>
@@ -363,8 +363,8 @@
 
     <h3>2 · Benchmark (Node v22.23.4 + physical ARM64 receipt)</h3>
     <div class="metrics-line" style="margin-bottom:14px">
-      <div>first chunk p50 / p95<b>6.67 / 8.74 ms</b></div>
-      <div>cold parse<b>5.128 ms</b></div>
+      <div>first chunk p50 / p95<b>7.59 / 9.67 ms</b></div>
+      <div>cold parse<b>5.05 ms</b></div>
       <div>1M reflex calls (S0)<b class="good">$0</b></div>
       <div>1M calls (cloud S2)<b>$480&ndash;$1280</b></div>
     </div>
@@ -377,30 +377,30 @@
           <tr>
       <td class="s0"><code>reflex</code> (2w)</td>
       <td class="s0">1.22 s</td>
-      <td class="s0">3.74 ms</td>
-      <td class="s0">14.59 ms</td>
-      <td class="s0"><strong>83.3&times; RT</strong></td>
+      <td class="s0">4.37 ms</td>
+      <td class="s0">18.77 ms</td>
+      <td class="s0"><strong>64.8&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>alert</code> (5w)</td>
       <td class="s0">2.28 s</td>
-      <td class="s0">6.16 ms</td>
-      <td class="s0">30.14 ms</td>
-      <td class="s0"><strong>75.7&times; RT</strong></td>
+      <td class="s0">7.44 ms</td>
+      <td class="s0">35.89 ms</td>
+      <td class="s0"><strong>63.6&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>action</code> (10w)</td>
       <td class="s0">3.32 s</td>
-      <td class="s0">14.19 ms</td>
-      <td class="s0">52.90 ms</td>
-      <td class="s0"><strong>62.7&times; RT</strong></td>
+      <td class="s0">12.03 ms</td>
+      <td class="s0">54.94 ms</td>
+      <td class="s0"><strong>60.4&times; RT</strong></td>
     </tr>
 <tr>
       <td class="s0"><code>paragraph</code> (20w)</td>
-      <td class="s0">6.10 s</td>
-      <td class="s0">18.67 ms</td>
-      <td class="s0">95.85 ms</td>
-      <td class="s0"><strong>63.7&times; RT</strong></td>
+      <td class="s0">6.30 s</td>
+      <td class="s0">20.75 ms</td>
+      <td class="s0">99.79 ms</td>
+      <td class="s0"><strong>63.2&times; RT</strong></td>
     </tr>
           <tr>
       <td class="s0"><code>arm64-c</code> (Cortex-A35, 30 KB arena)</td>
@@ -415,7 +415,7 @@
 
     <h3>3 · 24-utterance eval &amp; honest limits</h3>
     <div class="metrics-line" style="margin-bottom:14px">
-      <div>lexicon hit<b>71.3%</b></div>
+      <div>lexicon hit<b>77%</b></div>
       <div>acoustic &amp; determinism<b class="good">24/24</b></div>
       <div>stream parity<b>maxErr 1.49e-8</b></div>
       <div>S0/S1/S2 routing<b class="good">12/12</b></div>
@@ -434,14 +434,14 @@
     </tr>
 <tr>
       <td class="s0"><code>alerts_numbers</code></td>
-      <td class="s0">14/20 (70%)</td>
-      <td class="s0">6</td>
+      <td class="s0">15/20 (75%)</td>
+      <td class="s0">5</td>
       <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
 <tr>
       <td class="s0"><code>dev_jargon</code></td>
-      <td class="s0">9/21 (42.9%)</td>
-      <td class="s0">12</td>
+      <td class="s0">13/21 (61.9%)</td>
+      <td class="s0">8</td>
       <td class="s0"><span class="good">6/6 pass</span></td>
     </tr>
 <tr>
@@ -458,8 +458,8 @@
     <ul class="limits">
       <li>Single English voice (en-hfc-26k): non-English text must escalate to S2.</li>
 <li>Compact formant-neural timbre: clearly intelligible for short reflex alerts, not competitive with Kokoro-82M or cloud neural S2 for audiobooks or emotional storytelling.</li>
-<li>2,290-word offline lexicon: common English hits the dictionary directly, while rare proper nouns and CLI acronyms fall back to heuristic spelling rules (measured transparently in lexiconHitRatePct).</li>
-<li>No subjective MOS human listening study yet — acoustic checks measure objective signal integrity (RMS, peak, DC offset, stream exactness, determinism), not human preference ratings.</li>
+<li>Offline pronunciation: common words are exact, and every other word goes through a letter-to-sound tree that gets about half of unseen CMUdict words fully right (proof/g2p-train.json). Rare names can sound wrong.</li>
+<li>No human listening study yet. Intelligibility is scored by a speech recognizer (proof/listen.json); acoustic checks measure signal integrity only.</li>
     </ul>
   </section>
 
