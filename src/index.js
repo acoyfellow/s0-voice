@@ -184,7 +184,7 @@ export default {
             id,
             result: {
               protocolVersion: "2024-11-05",
-              serverInfo: { name: "s0-voice", version: "0.1.0" },
+              serverInfo: { name: "s0-voice", version: "0.0.1" },
               capabilities: { tools: {} }
             }
           }, 200, CORS);

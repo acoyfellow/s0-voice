@@ -1,6 +1,6 @@
 {
   "name": "s0-voice",
-  "version": "0.2.0",
+  "version": "0.0.1",
   "description": "System 0 Voice: composable zero-GPU edge/browser TTS built on a 53 KB sanoTTS cartridge with offline English G2P, a zero-dep CLI, a Cloudflare Worker + MCP surface, a constrained ARM64 C runtime, and an honest S0/S1/S2 routing contract.",
   "type": "module",
   "exports": {
